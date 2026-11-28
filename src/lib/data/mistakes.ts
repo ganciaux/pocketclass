@@ -47,14 +47,26 @@ export function watchReview(familyId: string, profileId: string): Subscribe<Revi
 	};
 }
 
+type SheetResult = Result & {
+	sheet: Pick<WithId<ConceptRecord>, 'id' | 'subjectId' | 'chapterId'>;
+};
+
 /**
  * A finished review: one `review` run per sheet (the history the mistakes are read from), in
  * one batch. Not awaited: works offline like every child write.
  */
-export function saveReview(
+export const saveReview = (familyId: string, profileId: string, results: SheetResult[]) =>
+	saveRunsBySheet(familyId, profileId, results, 'review');
+
+/** A finished general test: one `general` run per sheet, same batch and rules as a review. */
+export const saveGeneral = (familyId: string, profileId: string, results: SheetResult[]) =>
+	saveRunsBySheet(familyId, profileId, results, 'general');
+
+function saveRunsBySheet(
 	familyId: string,
 	profileId: string,
-	results: (Result & { sheet: Pick<WithId<ConceptRecord>, 'id' | 'subjectId' | 'chapterId'> })[]
+	results: SheetResult[],
+	mode: 'review' | 'general'
 ): void {
 	const bySheet = new Map<string, typeof results>();
 	for (const result of results) {
@@ -68,11 +80,11 @@ export function saveReview(
 			conceptId: sheet.id,
 			subjectId: sheet.subjectId,
 			chapterId: sheet.chapterId,
-			mode: 'review',
+			mode,
 			...scoreOf(list),
 			answers: list.map(({ exerciseId, correct }) => ({ exerciseId, correct })),
 			createdAt: serverTimestamp()
 		});
 	}
-	inBackground(batch.commit(), 'practice review');
+	inBackground(batch.commit(), `practice ${mode}`);
 }

@@ -83,12 +83,22 @@
 						{/if}
 					</SubjectBanner>
 					{#if sheets.length > 0}
-						<a
-							class="btn btn-soft btn-primary self-start"
-							href={resolve('/subject/[id]/cards', { id: subject.id })}
-						>
-							<Icon paths={UI_ICONS.cards} class="size-4" />{fr.cards.openDeck}
-						</a>
+						<div class="flex flex-wrap gap-2">
+							<a
+								class="btn btn-soft btn-primary"
+								href={resolve('/subject/[id]/cards', { id: subject.id })}
+							>
+								<Icon paths={UI_ICONS.cards} class="size-4" />{fr.cards.openDeck}
+							</a>
+							{#if asChild}
+								<a
+									class="btn btn-soft btn-primary"
+									href={resolve('/subject/[id]/general', { id: subject.id })}
+								>
+									<Icon paths={UI_ICONS.clipboard} class="size-4" />{fr.general.open}
+								</a>
+							{/if}
+						</div>
 					{/if}
 
 					{#if next}

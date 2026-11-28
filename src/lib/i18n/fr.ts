@@ -390,6 +390,42 @@ export const fr = {
 		read: (title: string) => `Lire « ${title} »`,
 		allDone: "Tout est à jour : choisis une fiche dans ton classeur pour t'entraîner."
 	},
+	/** « Contrôle général »: questions of several sheets of a binder, like a term test. */
+	general: {
+		title: 'Contrôle général',
+		open: 'Contrôle général',
+		loadFailed: 'Impossible de charger le contrôle général.',
+		intro:
+			'Des questions de contrôle piochées dans les fiches des chapitres choisis, sans correction pendant le test. Pas de points ni de tampon : le bilan te dit quoi revoir.',
+		chapters: 'Chapitres à tester',
+		all: 'Tout cocher',
+		none: 'Tout décocher',
+		chapterQuestions: (n: number) => (n === 0 ? 'aucune question' : plural(n, 'question')),
+		size: 'Nombre de questions',
+		sizeOption: (n: number) => String(n),
+		only: (n: number) => `Seulement ${plural(n, 'question')} possibles avec ces chapitres.`,
+		split: 'Répartition',
+		shareLine: (title: string, n: number) => `${title} : ${n}`,
+		advice: (minutes: number) => `Durée conseillée : ${minutes} min.`,
+		missing: (n: number) => `${plural(n, 'fiche')} sans question de contrôle, laissée de côté.`,
+		nothing: 'Coche au moins un chapitre qui a des questions de contrôle.',
+		noChapters: "Cette matière n'a pas encore de chapitre.",
+		start: (n: number) => `Commencer (${plural(n, 'question')})`,
+		progress: (n: number, total: number) => `Question ${n} / ${total}`,
+		score: (correct: number, total: number) => `${correct} / ${total}`,
+		took: (minutes: number) => `Fait en ${minutes} min`,
+		report: 'Bilan par chapitre',
+		toRevise: 'À revoir',
+		good: 'Solide',
+		revise: 'Revoir ce chapitre',
+		mistakesHint: 'Tes erreurs sont ajoutées à « Mes erreurs à revoir ».',
+		restart: 'Un autre contrôle',
+		back: 'Retour à la matière',
+		correction: 'Correction',
+		question: (n: number) => `Question ${n}`,
+		right: 'Juste',
+		wrong: 'Faux'
+	},
 	/** « Mes erreurs à revoir »: wrong answers come back after a while. */
 	mistakes: {
 		title: 'Mes erreurs à revoir',
@@ -418,6 +454,7 @@ export const fr = {
 			timed: 'Défi',
 			assessment: 'Contrôle',
 			review: 'Erreurs revues',
+			general: 'Contrôle général',
 			points: 'Points'
 		},
 		passed: 'Réussi',

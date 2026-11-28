@@ -52,8 +52,8 @@ export interface GroupStats {
 	lastActivity: number | null;
 }
 
-/** Runs started and finished on one sheet (a mistakes review spans sheets: not counted). */
-export type CountedMode = Exclude<AttemptMode, 'review'>;
+/** Runs started and finished on one sheet (a mistakes review or a general test spans sheets: not counted). */
+export type CountedMode = Exclude<AttemptMode, 'review' | 'general'>;
 
 /** The progress counter of the runs started, per mode. */
 export const STARTED_FIELD = {
