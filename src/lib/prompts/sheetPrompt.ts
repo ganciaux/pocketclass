@@ -117,6 +117,7 @@ const courseSource = (grade: string) =>
 
 const TRAINING_RULES = `
 - Niveau professionnel : l'apprenant est un développeur confirmé qui veut maîtriser une notion technique. Reste précis et exact, sans simplification scolaire ni ton de professeur ; vocabulaire technique en usage dans le métier (garde les termes anglais courants, avec leur traduction si besoin). Privilégie les cas concrets, les compromis, les pièges de la pratique et les erreurs classiques plutôt que les définitions seules.
+- Code : de courts extraits (15 lignes au plus) dans des blocs Markdown balisés par leur langage (bash, csharp, dockerfile, go, java, javascript, json, python, sql, typescript, xml ou yaml ; xml pour le HTML), à mettre dans "text", dans "solution" d'un exemple et dans l'énoncé d'un exercice (« que fait ce code ? », « où est la faille ? », « quel pattern reconnais-tu ? »). Dans le JSON, les retours à la ligne s'écrivent \\n et les guillemets \\". Un bloc est réservé à l'énoncé ou à la solution : les choix d'un "mcq", les "answer", les "distractors" et les "items" restent courts, avec au plus du code en ligne entre accents graves. Un « $ » dans du code reste du code, jamais une formule.
 - Les exercices posent des questions de décision (« quel choix dans ce cas ? », « où est la faille ? ») autant que de mémoire. N'invente rien : si tu n'es pas sûr d'un fait, de la version d'un outil ou d'une norme, dis-le dans "warnings".`;
 
 /** Pupil wording becomes neutral for an adult learner (the JSON format does not change). */

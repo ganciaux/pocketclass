@@ -7,7 +7,7 @@
 	import type { SubjectColor } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { readPreference, writePreference } from '#lib/preferences.ts';
-	import { renderInline, renderMarkdown } from '#lib/render/markdown.ts';
+	import { renderInline, renderMarkdown, renderStatement } from '#lib/render/markdown.ts';
 	import type { Figure } from '#lib/schemas/figure.ts';
 	import type { KeyPoint, SheetDoc } from '#lib/schemas/sheet.ts';
 
@@ -194,7 +194,7 @@
 							<Icon paths={UI_ICONS.lightbulb} class="size-4" />
 							{t.example(e + 1)}
 						</span>
-						<span>{@html renderInline(example.statement)}</span>
+						<div>{@html renderStatement(example.statement)}</div>
 						<span class="text-sm text-base-content/60 underline underline-offset-2">
 							{t.showSolution}
 						</span>

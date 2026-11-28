@@ -12,7 +12,10 @@ export default defineConfig({
 				codeSplitting: {
 					groups: [
 						{ name: 'firebase', test: /node_modules[\\/](@firebase|firebase)[\\/]/ },
-						{ name: 'markdown', test: /node_modules[\\/](katex|marked|dompurify)[\\/]/ }
+						{
+							name: 'markdown',
+							test: /node_modules[\\/](katex|marked|dompurify|highlight\.js)[\\/]/
+						}
 					]
 				}
 			}

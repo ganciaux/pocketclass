@@ -203,6 +203,66 @@ header.navbar {
 			overflow-y: hidden;
 			padding: 0.25rem 0;
 		}
+
+		/* Code: a block scrolls sideways (never wraps), inline code is a light chip. */
+		& pre {
+			margin: 0.25rem 0 0.5rem;
+			padding: 0.75rem 1rem;
+			overflow-x: auto;
+			border-radius: var(--radius-box);
+			background: color-mix(in oklab, var(--color-base-content) 8%, var(--color-base-100));
+			font-size: 0.875rem;
+			line-height: 1.5;
+		}
+
+		& code {
+			font-family: var(--font-mono);
+		}
+
+		& :not(pre) > code {
+			padding: 0.1em 0.35em;
+			border-radius: 0.3em;
+			background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+			font-size: 0.9em;
+		}
+
+		/* highlight.js tokens in the theme's own colours (same in light and dark). */
+		& .hljs-keyword,
+		& .hljs-built_in,
+		& .hljs-literal,
+		& .hljs-selector-tag {
+			color: var(--color-secondary);
+			font-weight: 700;
+		}
+
+		& .hljs-string,
+		& .hljs-number,
+		& .hljs-regexp,
+		& .hljs-symbol {
+			color: var(--color-success);
+		}
+
+		& .hljs-comment,
+		& .hljs-quote {
+			color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+			font-style: italic;
+		}
+
+		& .hljs-title,
+		& .hljs-function,
+		& .hljs-class .hljs-title,
+		& .hljs-attr,
+		& .hljs-attribute,
+		& .hljs-name {
+			color: var(--color-primary);
+		}
+
+		& .hljs-type,
+		& .hljs-variable,
+		& .hljs-params,
+		& .hljs-meta {
+			color: var(--color-info);
+		}
 	}
 
 	/*

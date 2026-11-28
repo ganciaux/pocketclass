@@ -154,6 +154,11 @@ describe('prompts', () => {
 			expect(prompt).toContain('commence par "design-formation-"');
 		});
 
+		it('asks for short tagged code blocks, only for adults', () => {
+			expect(sheetPrompt(training)).toContain('Code : de courts extraits');
+			expect(sheetPrompt(ctx)).not.toContain('Code : de courts extraits');
+		});
+
 		it('offers no maths generator', () => {
 			expect(sheetPrompt(training)).not.toContain('Exercices générés');
 		});
