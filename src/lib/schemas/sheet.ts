@@ -128,6 +128,47 @@ const sectionImagesSchema = z
 	)
 	.max(MAX_SECTIONS_WITH_IMAGES * MAX_SECTION_IMAGES);
 
+/** Limits of the « Pour aller plus loin » part of a sheet (asked in the prompt, checked at import). */
+export const MAX_RESOURCES = 8;
+export const RESOURCE_TITLE_MAX = 80;
+export const RESOURCE_URL_MAX = 300;
+/** A PDF added by the parent: stored as a data URL in one document (1 MiB max), like a picture. */
+export const MAX_RESOURCE_FILES = 3;
+export const RESOURCE_FILE_MAX_BYTES = 500_000;
+
+const httpsUrl = z
+	.string()
+	.trim()
+	.max(RESOURCE_URL_MAX)
+	.refine(
+		(value) => {
+			try {
+				return new URL(value).protocol === 'https:';
+			} catch {
+				return false;
+			}
+		},
+		{ error: fr.validation.httpsUrl }
+	);
+
+/** Links to go further (written by the AI): a reference worth reading, opened in a new tab. */
+const resourcesSchema = z
+	.array(z.object({ title: text.max(RESOURCE_TITLE_MAX), url: httpsUrl }))
+	.max(MAX_RESOURCES);
+
+/** PDFs of the sheet added by the parent (in an exported backup, never from the AI). */
+const resourceFilesSchema = z
+	.array(
+		z.object({
+			name: text.max(RESOURCE_TITLE_MAX),
+			dataUrl: z
+				.string()
+				.max(MAP_IMAGE_MAX_LENGTH)
+				.regex(/^data:application\/pdf;base64,/, { error: fr.validation.pdfDataUrl })
+		})
+	)
+	.max(MAX_RESOURCE_FILES);
+
 /** One revision sheet (a "concept"): key points, study sheet, exercises, assessment. */
 export const sheetBodySchema = z.object({
 	id: slug,
@@ -139,6 +180,8 @@ export const sheetBodySchema = z.object({
 	mapImages: mapImagesSchema.optional(),
 	sectionImages: sectionImagesSchema.optional(),
 	flashcards: flashcardsSchema.optional(),
+	resources: resourcesSchema.optional(),
+	resourceFiles: resourceFilesSchema.optional(),
 	/** Geometry figures, described by the AI and drawn by the app; used by id. */
 	figures: figuresSchema.optional(),
 	sheet: z.object({

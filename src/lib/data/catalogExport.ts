@@ -22,6 +22,7 @@ import {
 	conceptsCol,
 	exercisesCol,
 	mapImagesCol,
+	resourceFilesCol,
 	sectionImagesCol,
 	subjectRef,
 	subjectsCol
@@ -38,11 +39,12 @@ const withId = <T>(snap: { id: string; data: () => T | undefined }): WithId<T> |
 
 /** A sheet with its exercises and assessment. */
 async function storedSheet(familyId: string, concept: WithId<ConceptRecord>): Promise<StoredSheet> {
-	const [exercises, assessment, images, sectionImages] = await Promise.all([
+	const [exercises, assessment, images, sectionImages, files] = await Promise.all([
 		getDocs(exercisesCol(familyId, concept.id)),
 		getDoc(assessmentRef(familyId, concept.id)),
 		getDocs(mapImagesCol(familyId, concept.id)),
-		getDocs(sectionImagesCol(familyId, concept.id))
+		getDocs(sectionImagesCol(familyId, concept.id)),
+		getDocs(resourceFilesCol(familyId, concept.id))
 	]);
 	return {
 		concept,
@@ -55,7 +57,11 @@ async function storedSheet(familyId: string, concept: WithId<ConceptRecord>): Pr
 		sectionImages: sectionImages.docs
 			.map((d) => d.data())
 			.sort((a, b) => a.section - b.section || a.order - b.order)
-			.map(({ section, dataUrl }) => ({ section, dataUrl }))
+			.map(({ section, dataUrl }) => ({ section, dataUrl })),
+		resourceFiles: files.docs
+			.map((d) => d.data())
+			.sort((a, b) => a.order - b.order)
+			.map(({ name, dataUrl }) => ({ name, dataUrl }))
 	};
 }
 

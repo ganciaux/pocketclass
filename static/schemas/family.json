@@ -24,7 +24,8 @@
 							"6e",
 							"5e",
 							"4e",
-							"3e"
+							"3e",
+							"Formation"
 						]
 					},
 					"color": {
@@ -225,6 +226,51 @@
 														"tag",
 														"front",
 														"back"
+													]
+												}
+											},
+											"resources": {
+												"maxItems": 8,
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"title": {
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 80
+														},
+														"url": {
+															"type": "string",
+															"maxLength": 300
+														}
+													},
+													"required": [
+														"title",
+														"url"
+													]
+												}
+											},
+											"resourceFiles": {
+												"maxItems": 3,
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"name": {
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 80
+														},
+														"dataUrl": {
+															"type": "string",
+															"maxLength": 700000,
+															"pattern": "^data:application\\/pdf;base64,"
+														}
+													},
+													"required": [
+														"name",
+														"dataUrl"
 													]
 												}
 											},

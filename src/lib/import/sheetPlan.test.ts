@@ -75,6 +75,26 @@ describe('planSheets', () => {
 		);
 	});
 
+	it('stores the links on the sheet, and writes the PDF slots only from a backup', () => {
+		const resources = [{ title: 'OWASP', url: 'https://owasp.org/Top10/' }];
+		const plan = planSheets([{ ...fractions, resources }], target, {});
+		expect(dataOf(find(plan.ops, 'concepts/maths-3e-fractions'))).toMatchObject({ resources });
+		expect(plan.ops.some((op) => op.path.includes('resourceFiles'))).toBe(false);
+
+		const file = { name: 'owasp.pdf', dataUrl: 'data:application/pdf;base64,AAAA' };
+		const backup = planSheets([{ ...fractions, resourceFiles: [file] }], target, {});
+		const slots = backup.ops.filter((op) => op.path.includes('resourceFiles'));
+		expect(slots.map(key)).toEqual([
+			'set concepts/maths-3e-fractions/resourceFiles/file-1',
+			'delete concepts/maths-3e-fractions/resourceFiles/file-2',
+			'delete concepts/maths-3e-fractions/resourceFiles/file-3'
+		]);
+		expect(dataOf(find(backup.ops, 'concepts/maths-3e-fractions/resourceFiles/file-1'))).toEqual({
+			...file,
+			order: 1
+		});
+	});
+
 	it('creates a new sheet at the end of the chapter, with exercises and assessment', () => {
 		const plan = planSheets([fractions, powers], target, {});
 		const keys = plan.ops.map(key);

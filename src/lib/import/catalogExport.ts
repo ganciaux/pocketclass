@@ -32,6 +32,8 @@ export interface StoredSheet {
 	mapImages?: string[];
 	/** Pictures of the sections, in section then slot order. */
 	sectionImages?: { section: number; dataUrl: string }[];
+	/** PDFs added by the parent, in slot order. */
+	resourceFiles?: { name: string; dataUrl: string }[];
 }
 
 /** Only the fields that have a value (Firestore documents may hold none for optional ones). */
@@ -56,7 +58,8 @@ export function sheetDoc({
 	exercises,
 	assessment,
 	mapImages,
-	sectionImages
+	sectionImages,
+	resourceFiles
 }: StoredSheet): SheetDoc {
 	return compact({
 		id: concept.id,
@@ -66,6 +69,8 @@ export function sheetDoc({
 		keyPoints: concept.keyPoints,
 		mindMap: concept.mindMap,
 		flashcards: concept.flashcards,
+		resources: concept.resources?.length ? concept.resources : undefined,
+		resourceFiles: resourceFiles?.length ? resourceFiles : undefined,
 		figures: concept.figures,
 		mapImages: mapImages?.length ? mapImages : undefined,
 		sectionImages: sectionImages?.length ? sectionImages : undefined,

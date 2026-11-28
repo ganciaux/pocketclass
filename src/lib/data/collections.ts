@@ -25,5 +25,7 @@ export const COLLECTIONS = {
 	/** Under a concept: pictures added to its mind map by the parent. */
 	mapImages: 'mapImages',
 	/** Under a concept: pictures added to its sections by the parent. */
-	sectionImages: 'sectionImages'
+	sectionImages: 'sectionImages',
+	/** Under a concept: PDFs added to the sheet by the parent. */
+	resourceFiles: 'resourceFiles'
 } as const;

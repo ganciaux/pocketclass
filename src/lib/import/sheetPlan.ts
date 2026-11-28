@@ -11,6 +11,7 @@ import type { ChapterDoc } from '#lib/schemas/chapter.ts';
 import type { Exercise } from '#lib/schemas/common.ts';
 import {
 	MAX_MAP_IMAGES,
+	MAX_RESOURCE_FILES,
 	MAX_SECTION_IMAGES,
 	MAX_SECTIONS_WITH_IMAGES,
 	type SheetDoc
@@ -92,6 +93,12 @@ export function batchesOf(ops: WriteOp[], maxOps: number, maxChars = 4_000_000):
 /** Mind map picture ids (`data/mapImages.ts` uses the same slots). */
 export const MAP_IMAGE_SLOTS = Array.from({ length: MAX_MAP_IMAGES }, (_, i) => `image-${i + 1}`);
 
+/** PDF ids of a sheet (`data/resourceFiles.ts` uses the same slots). */
+export const RESOURCE_FILE_SLOTS = Array.from(
+	{ length: MAX_RESOURCE_FILES },
+	(_, i) => `file-${i + 1}`
+);
+
 /** Picture ids of a section (1-based; `data/sectionImages.ts` uses the same slots). */
 export const sectionImageSlots = (section: number) =>
 	Array.from({ length: MAX_SECTION_IMAGES }, (_, n) => `section-${section}-${n + 1}`);
@@ -167,6 +174,7 @@ export function planSheets(
 			keyPoints: sheet.keyPoints,
 			mindMap: sheet.mindMap,
 			flashcards: sheet.flashcards,
+			resources: sheet.resources,
 			figures: sheet.figures,
 			sheet: sheet.sheet,
 			summaryInstruction: sheet.summaryInstruction,
@@ -198,6 +206,19 @@ export function planSheets(
 				ops.push(
 					dataUrl
 						? { kind: 'set', path, data: { dataUrl, order: i + 1 } }
+						: { kind: 'delete', path }
+				);
+			});
+		}
+
+		// PDFs too: only a backup carries them, and then it sets every slot.
+		if (sheet.resourceFiles) {
+			RESOURCE_FILE_SLOTS.forEach((id, i) => {
+				const path: DocPath = [...sheetPath, COLLECTIONS.resourceFiles, id];
+				const file = sheet.resourceFiles?.[i];
+				ops.push(
+					file
+						? { kind: 'set', path, data: { name: file.name, dataUrl: file.dataUrl, order: i + 1 } }
 						: { kind: 'delete', path }
 				);
 			});

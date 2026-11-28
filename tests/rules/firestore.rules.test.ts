@@ -261,6 +261,7 @@ describe('linked devices', () => {
 			'/concepts/c1/exercises/e1',
 			'/concepts/c1/mapImages/image-1',
 			'/concepts/c1/sectionImages/section-1-1',
+			'/concepts/c1/resourceFiles/file-1',
 			'/assessments/c1'
 		]) {
 			await assertSucceeds(getDoc(at(kid, `families/${FAMILY}${path}`)));
@@ -276,6 +277,10 @@ describe('linked devices', () => {
 		const sectionImage = `families/${FAMILY}/concepts/c1/sectionImages/section-1-1`;
 		await assertFails(setDoc(at(kid, sectionImage), { ...image, section: 1 }));
 		await assertSucceeds(setDoc(at(as('alice'), sectionImage), { ...image, section: 1 }));
+		const pdf = { name: 'owasp.pdf', dataUrl: 'data:application/pdf;base64,AAAA', order: 1 };
+		const pdfPath = `families/${FAMILY}/concepts/c1/resourceFiles/file-1`;
+		await assertFails(setDoc(at(kid, pdfPath), pdf));
+		await assertSucceeds(setDoc(at(as('alice'), pdfPath), pdf));
 	});
 
 	it('cannot write points, their extra subjects or their device link without a code', async () => {

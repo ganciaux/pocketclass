@@ -159,6 +159,13 @@ describe('prompts', () => {
 			expect(sheetPrompt(ctx)).not.toContain('Code : de courts extraits');
 		});
 
+		it('asks for https links only and never invented ones, only for adults', () => {
+			const prompt = sheetPrompt(training);
+			expect(prompt).toContain('"resources" (facultatif, 0 à 8)');
+			expect(prompt).toContain("N'invente jamais d'URL");
+			expect(sheetPrompt(ctx)).not.toContain('"resources"');
+		});
+
 		it('offers no maths generator', () => {
 			expect(sheetPrompt(training)).not.toContain('Exercices générés');
 		});

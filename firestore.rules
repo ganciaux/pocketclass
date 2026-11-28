@@ -177,6 +177,10 @@ service cloud.firestore {
         match /sectionImages/{imageId} {
           allow read: if isMember(familyId);
         }
+        // PDFs of the sheet, added by the parent (written through the admin rule).
+        match /resourceFiles/{fileId} {
+          allow read: if isMember(familyId);
+        }
       }
       match /assessments/{assessmentId} {
         allow read: if isMember(familyId);

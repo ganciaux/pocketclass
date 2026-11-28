@@ -97,6 +97,23 @@ describe('export', () => {
 		expect('sectionImages' in exported.sheets[1]).toBe(false);
 	});
 
+	it('carries the links and the PDFs, and leaves the fields out when there are none', () => {
+		const docs = written(
+			planChapter(sample, { subjectId: 's', chapterId: 'ch', order: 0 }, {}).ops
+		);
+		const [first] = storedSheets(docs, [ids[0]]);
+		const resources = [{ title: 'OWASP', url: 'https://owasp.org/Top10/' }];
+		const resourceFiles = [{ name: 'a.pdf', dataUrl: 'data:application/pdf;base64,AAAA' }];
+		const exported = chapterExport({ title: 'T', group: null } as Chapter, [
+			{ ...first, concept: { ...first.concept, resources }, resourceFiles },
+			{ ...first, concept: { ...first.concept, resources: [] }, resourceFiles: [] }
+		]);
+		expect(exported.sheets[0].resources).toEqual(resources);
+		expect(exported.sheets[0].resourceFiles).toEqual(resourceFiles);
+		expect('resources' in exported.sheets[1]).toBe(false);
+		expect('resourceFiles' in exported.sheets[1]).toBe(false);
+	});
+
 	it('leaves hidden exercises out and keeps the parent assessment settings', () => {
 		const docs = written(
 			planChapter(sample, { subjectId: 's', chapterId: 'ch', order: 0 }, {}).ops

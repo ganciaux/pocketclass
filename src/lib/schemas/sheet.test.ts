@@ -331,4 +331,59 @@ describe('sheetSchema', () => {
 		data.keyPoints = [];
 		expect(errorsOf(data)[0]).toMatch(/^keyPoints : Trop petit/);
 	});
+
+	describe('resources (links to go further)', () => {
+		const withResources = (resources: unknown) => {
+			const data = { ...minimalSheet(), resources };
+			const result = validate(sheetSchema, data);
+			return result.success ? [] : result.errors;
+		};
+		const link = (url: string, title = 'OWASP Top 10') => ({ title, url });
+
+		it('are optional, and accept https links', () => {
+			expect(errorsOf(minimalSheet())).toEqual([]);
+			expect(withResources([link('https://owasp.org/Top10/')])).toEqual([]);
+			expect(withResources([])).toEqual([]);
+		});
+
+		it('refuse anything but https: http, javascript:, data:, relative and invalid links', () => {
+			for (const url of [
+				'http://owasp.org',
+				'javascript:alert(1)',
+				'data:text/html,<script>alert(1)</script>',
+				'/Top10',
+				'owasp.org',
+				'https://'
+			]) {
+				expect(withResources([link(url)]), url).not.toEqual([]);
+			}
+		});
+
+		it('are limited in number and in length', () => {
+			const many = Array.from({ length: 9 }, (_, i) => link(`https://example.com/${i}`));
+			expect(withResources(many)).not.toEqual([]);
+			expect(withResources(many.slice(0, 8))).toEqual([]);
+			expect(withResources([link('https://example.com/', 'x'.repeat(81))])).not.toEqual([]);
+			expect(withResources([link(`https://example.com/${'a'.repeat(300)}`)])).not.toEqual([]);
+			expect(withResources([{ title: '', url: 'https://example.com/' }])).not.toEqual([]);
+		});
+	});
+
+	describe('resourceFiles (PDFs of a backup)', () => {
+		const withFiles = (resourceFiles: unknown) => {
+			const result = validate(sheetSchema, { ...minimalSheet(), resourceFiles });
+			return result.success ? [] : result.errors;
+		};
+		const pdf = { name: 'owasp.pdf', dataUrl: 'data:application/pdf;base64,AAAA' };
+
+		it('accept up to 3 PDF data URLs', () => {
+			expect(withFiles([pdf, pdf, pdf])).toEqual([]);
+			expect(withFiles([pdf, pdf, pdf, pdf])).not.toEqual([]);
+		});
+
+		it('refuse another kind of file', () => {
+			expect(withFiles([{ ...pdf, dataUrl: 'data:text/html;base64,AAAA' }])).not.toEqual([]);
+			expect(withFiles([{ ...pdf, dataUrl: 'https://example.com/a.pdf' }])).not.toEqual([]);
+		});
+	});
 });

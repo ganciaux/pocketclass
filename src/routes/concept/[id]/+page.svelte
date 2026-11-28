@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PictureStrip from '#lib/components/PictureStrip.svelte';
+	import ResourceList from '#lib/components/ResourceList.svelte';
 	import SheetView from '#lib/components/SheetView.svelte';
 	import {
 		addSectionImage,
@@ -232,6 +233,15 @@
 					{/if}
 				{/snippet}
 			</SheetView>
+
+			{#if session.familyId}
+				<ResourceList
+					familyId={session.familyId}
+					conceptId={concept.id}
+					resources={concept.resources}
+					canEdit={editsPictures}
+				/>
+			{/if}
 
 			<!-- The end of the sheet: « J'ai lu cette fiche », and on to the next one of the chapter. -->
 			{#if profileId || place?.next}

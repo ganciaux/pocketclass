@@ -18,6 +18,7 @@ import {
 	conceptsCol,
 	exercisesCol,
 	mapImagesCol,
+	resourceFilesCol,
 	sectionImagesCol,
 	notesCol,
 	pointsLedgerCol,
@@ -58,12 +59,13 @@ async function sheetRefs(
 		(!!scope.subjectId && note.subjectId === scope.subjectId);
 	const profiles = await refsOf(profilesCol(familyId));
 	const [exercises, owned] = await Promise.all([
-		// Under each sheet: its exercises, its mind map and section pictures.
+		// Under each sheet: its exercises, its mind map, section pictures and PDFs.
 		Promise.all(
 			sheetIds.flatMap((id) => [
 				refsOf(exercisesCol(familyId, id)),
 				refsOf(mapImagesCol(familyId, id)),
-				refsOf(sectionImagesCol(familyId, id))
+				refsOf(sectionImagesCol(familyId, id)),
+				refsOf(resourceFilesCol(familyId, id))
 			])
 		),
 		Promise.all(

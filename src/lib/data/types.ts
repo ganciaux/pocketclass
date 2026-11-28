@@ -236,6 +236,17 @@ export interface SectionImageRecord {
 	order: number;
 }
 
+/**
+ * families/{familyId}/concepts/{conceptId}/resourceFiles/{fileId}: a small PDF attached to the
+ * sheet by the parent (data URL, readable offline). Ids `file-1` to `file-3`.
+ */
+export interface ResourceFileRecord {
+	name: string;
+	/** `data:application/pdf;base64,…`, at most 700 000 characters. */
+	dataUrl: string;
+	order: number;
+}
+
 export interface MapImageRecord {
 	/** WebP (or JPEG) data URL, at most 1200 px and 700 000 characters. */
 	dataUrl: string;
@@ -253,6 +264,8 @@ export interface ConceptRecord {
 	/** Absent when the JSON had none (the app then builds the map from the sections). */
 	mindMap?: SheetDoc['mindMap'];
 	flashcards?: SheetDoc['flashcards'];
+	/** Links « pour aller plus loin » (https only). */
+	resources?: SheetDoc['resources'];
 	figures?: SheetDoc['figures'];
 	prerequisites: SheetDoc['prerequisites'];
 	keyPoints: SheetDoc['keyPoints'];

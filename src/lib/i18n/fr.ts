@@ -617,6 +617,17 @@ export const fr = {
 		countedSince:
 			'Ouvertures et essais « lancés » : comptés depuis la mise à jour de fin novembre 2026.'
 	},
+	resources: {
+		title: 'Pour aller plus loin',
+		opensNewTab: 'S’ouvre dans un nouvel onglet',
+		addFile: 'Ajouter un PDF',
+		fileHelp: (max: number) =>
+			`${max} PDF au plus, 500 Ko chacun (lisibles hors ligne). Pour un PDF plus lourd, ajoute un lien.`,
+		deleteFile: 'Supprimer ce PDF ?',
+		notPdf: "Ce fichier n'est pas un PDF.",
+		tooLarge: 'Ce PDF dépasse 500 Ko : mets-le en ligne et ajoute un lien.',
+		failed: "Le PDF n'a pas pu être lu."
+	},
 	ownSpace: {
 		open: 'Mon espace',
 		banner: 'Mon espace : tes matières de formation',
@@ -867,6 +878,8 @@ export const fr = {
 		notRightAngle: (angle: string) =>
 			`l'angle « ${angle} » n'est pas droit avec ces coordonnées : corrige les points`,
 		clozeEmptyBlank: 'un trou [[ ]] est vide',
+		httpsUrl: 'Le lien doit être une adresse complète en https://',
+		pdfDataUrl: 'Le fichier doit être un PDF (data:application/pdf;base64,…)',
 		imageDataUrl:
 			'image invalide : une image WebP, JPEG ou PNG en base64 (data:image/…) est attendue',
 		draftAnswer: (value: string) =>

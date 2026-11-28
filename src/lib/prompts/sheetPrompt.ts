@@ -1,7 +1,13 @@
 import { TRAINING_GRADE } from '#lib/data/types.ts';
 import { generatorsForGrade } from '#lib/generators/catalog.ts';
 import { CHAPTERS_FORMAT, MAX_CHAPTERS, MIN_SHEETS_PER_CHAPTER } from '#lib/schemas/chapter.ts';
-import { FLASHCARD_LIMITS, MAP_LEAF_LENGTH, SHEET_FORMAT } from '#lib/schemas/sheet.ts';
+import {
+	FLASHCARD_LIMITS,
+	MAP_LEAF_LENGTH,
+	MAX_RESOURCES,
+	RESOURCE_TITLE_MAX,
+	SHEET_FORMAT
+} from '#lib/schemas/sheet.ts';
 
 /**
  * Prompts the parent copies into an external AI to get a sheet (`sheet@1`) or a whole course
@@ -118,6 +124,7 @@ const courseSource = (grade: string) =>
 const TRAINING_RULES = `
 - Niveau professionnel : l'apprenant est un développeur confirmé qui veut maîtriser une notion technique. Reste précis et exact, sans simplification scolaire ni ton de professeur ; vocabulaire technique en usage dans le métier (garde les termes anglais courants, avec leur traduction si besoin). Privilégie les cas concrets, les compromis, les pièges de la pratique et les erreurs classiques plutôt que les définitions seules.
 - Code : de courts extraits (15 lignes au plus) dans des blocs Markdown balisés par leur langage (bash, csharp, dockerfile, go, java, javascript, json, python, sql, typescript, xml ou yaml ; xml pour le HTML), à mettre dans "text", dans "solution" d'un exemple et dans l'énoncé d'un exercice (« que fait ce code ? », « où est la faille ? », « quel pattern reconnais-tu ? »). Dans le JSON, les retours à la ligne s'écrivent \\n et les guillemets \\". Un bloc est réservé à l'énoncé ou à la solution : les choix d'un "mcq", les "answer", les "distractors" et les "items" restent courts, avec au plus du code en ligne entre accents graves. Un « $ » dans du code reste du code, jamais une formule.
+- "resources" (facultatif, 0 à ${MAX_RESOURCES}) : des liens pour aller plus loin, [{ "title": "<nom de la ressource>", "url": "https://…" }], "title" ${RESOURCE_TITLE_MAX} caractères au plus, "url" en https uniquement. Ne cite que des références stables et connues (documentation officielle, RFC, OWASP, livres ou articles de référence) dont tu connais l'adresse exacte avec certitude. N'invente jamais d'URL : en cas de doute, omets le lien ou donne seulement le nom de la ressource dans "warnings". L'utilisateur vérifiera chaque lien.
 - Les exercices posent des questions de décision (« quel choix dans ce cas ? », « où est la faille ? ») autant que de mémoire. N'invente rien : si tu n'es pas sûr d'un fait, de la version d'un outil ou d'une norme, dis-le dans "warnings".`;
 
 /** Pupil wording becomes neutral for an adult learner (the JSON format does not change). */

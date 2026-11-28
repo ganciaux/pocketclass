@@ -15,6 +15,7 @@ import type {
 	Device,
 	ExerciseRecord,
 	MapImageRecord,
+	ResourceFileRecord,
 	SectionImageRecord,
 	Family,
 	Invite,
@@ -110,6 +111,21 @@ export const exercisesCol = (familyId: string, conceptId: string) =>
 
 export const mapImagesCol = (familyId: string, conceptId: string) =>
 	familyCol<MapImageRecord>(familyId, COLLECTIONS.concepts, conceptId, COLLECTIONS.mapImages);
+export const resourceFilesCol = (familyId: string, conceptId: string) =>
+	familyCol<ResourceFileRecord>(
+		familyId,
+		COLLECTIONS.concepts,
+		conceptId,
+		COLLECTIONS.resourceFiles
+	);
+export const resourceFileRef = (familyId: string, conceptId: string, fileId: string) =>
+	typedDoc<ResourceFileRecord>(
+		familyId,
+		COLLECTIONS.concepts,
+		conceptId,
+		COLLECTIONS.resourceFiles,
+		fileId
+	);
 export const sectionImagesCol = (familyId: string, conceptId: string) =>
 	familyCol<SectionImageRecord>(
 		familyId,
