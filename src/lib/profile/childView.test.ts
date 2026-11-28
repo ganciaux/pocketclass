@@ -52,4 +52,23 @@ describe('childViewOf', () => {
 	it('no profile, no view', () => {
 		expect(childViewOf(null, tom)).toBeNull();
 	});
+
+	it('« Mon espace »: a parent learns in the Formation binder, on their own data, for real', () => {
+		expect(childViewOf(alice, null, true)).toEqual({
+			ownerId: 'alice',
+			grade: 'Formation',
+			extraSubjects: [],
+			name: 'Alice',
+			testing: false
+		});
+	});
+
+	it('a test child wins over « Mon espace », and a child never gets it', () => {
+		expect(childViewOf(alice, tom, true)?.testing).toBe(true);
+		expect(childViewOf(lea, null, true)?.grade).toBe('6e');
+	});
+
+	it('no « Mon espace » without a profile', () => {
+		expect(childViewOf(null, null, true)).toBeNull();
+	});
 });

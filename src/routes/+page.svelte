@@ -159,6 +159,13 @@
 						<Icon paths={UI_ICONS.binders} class="size-5" />
 						{fr.home.manageBinder}
 					</a>
+					<button
+						class="btn btn-outline border-neutral-content/40 text-neutral-content"
+						onclick={() => session.startOwnSpace()}
+					>
+						<Icon paths={UI_ICONS.book} class="size-5" />
+						{fr.ownSpace.open}
+					</button>
 					<!-- Outline buttons take the page text colour: set the strip's own (readable on slate). -->
 					{#each parentLinks as link (link.href)}
 						<a

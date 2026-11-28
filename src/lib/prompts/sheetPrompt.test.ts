@@ -142,4 +142,32 @@ describe('prompts', () => {
 	it('asks for mind map leaves shorter than the import accepts', () => {
 		expect(sheetPrompt(ctx)).toContain('(60 caractères au plus');
 	});
+
+	describe('for an adult learner (level « Formation »)', () => {
+		const training: PromptContext = { ...ctx, subject: 'Design patterns', grade: 'Formation' };
+
+		it('speaks to a professional, with no pupil wording left', () => {
+			const prompt = sheetPrompt(training);
+			expect(prompt).toContain('pour un apprenant adulte (développeur confirmé)');
+			expect(prompt).toContain('Niveau professionnel');
+			expect(prompt).not.toContain('élève');
+			expect(prompt).toContain('commence par "design-formation-"');
+		});
+
+		it('offers no maths generator', () => {
+			expect(sheetPrompt(training)).not.toContain('Exercices générés');
+		});
+
+		it('cuts a course from documents, not from an exercise book', () => {
+			const prompt = coursePrompt({ ...course, subject: 'Sécurité', grade: 'Formation' });
+			expect(prompt).toContain("d'un cours ou d'une documentation");
+			expect(prompt).not.toContain('élève');
+			expect(prompt).not.toContain('cahier');
+		});
+
+		it('keeps the pupil wording for a school grade', () => {
+			expect(sheetPrompt(ctx)).toContain('pour un élève de 3e');
+			expect(sheetPrompt(ctx)).not.toContain('Niveau professionnel');
+		});
+	});
 });

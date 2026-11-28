@@ -617,6 +617,11 @@ export const fr = {
 		countedSince:
 			'Ouvertures et essais « lancés » : comptés depuis la mise à jour de fin novembre 2026.'
 	},
+	ownSpace: {
+		open: 'Mon espace',
+		banner: 'Mon espace : tes matières de formation',
+		stop: 'Espace parent'
+	},
 	testMode: {
 		start: (name: string) => `Tester comme ${name}`,
 		startHelp: 'Tu vois son classeur, mais ta progression et tes remarques restent à toi.',

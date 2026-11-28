@@ -9,8 +9,13 @@ import type { AssessmentDoc, SheetDoc } from '#lib/schemas/sheet.ts';
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 /** School grades, used as stable values (the label shown in the UI is the same string). */
-export const GRADES = ['6e', '5e', '4e', '3e'] as const;
+export const SCHOOL_GRADES = ['6e', '5e', '4e', '3e'] as const;
+/** « Formation »: the level of subjects learnt by adults (security, design patterns, AI…). */
+export const TRAINING_GRADE = 'Formation';
+/** Levels of a subject: the school grades, then the adults' training. Children only have a school grade. */
+export const GRADES = [...SCHOOL_GRADES, TRAINING_GRADE] as const;
 export type Grade = (typeof GRADES)[number];
+export type SchoolGrade = (typeof SCHOOL_GRADES)[number];
 
 export type ProfileRole = 'admin' | 'child';
 

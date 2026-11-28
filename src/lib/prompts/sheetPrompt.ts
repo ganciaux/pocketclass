@@ -1,3 +1,4 @@
+import { TRAINING_GRADE } from '#lib/data/types.ts';
 import { generatorsForGrade } from '#lib/generators/catalog.ts';
 import { CHAPTERS_FORMAT, MAX_CHAPTERS, MIN_SHEETS_PER_CHAPTER } from '#lib/schemas/chapter.ts';
 import { FLASHCARD_LIMITS, MAP_LEAF_LENGTH, SHEET_FORMAT } from '#lib/schemas/sheet.ts';
@@ -101,7 +102,36 @@ function generatorRules(grade: string): string {
 ${list}`;
 }
 
-const rules = (grade: string) => RULES + generatorRules(grade);
+/** « Formation »: an adult learning a professional topic, not a pupil revising a lesson. */
+const isTraining = (grade: string) => grade === TRAINING_GRADE;
+
+/** Who the sheet is for, in the first line of a prompt. */
+const learner = (grade: string) =>
+	isTraining(grade) ? 'un apprenant adulte (développeur confirmé)' : `un élève de ${grade}`;
+
+/** Where the course comes from, in the course prompt. */
+const courseSource = (grade: string) =>
+	isTraining(grade)
+		? "d'un cours ou d'une documentation (par exemple des captures d'écran ou un PDF joints)"
+		: "d'un cours (par exemple les photos du cahier jointes)";
+
+const TRAINING_RULES = `
+- Niveau professionnel : l'apprenant est un développeur confirmé qui veut maîtriser une notion technique. Reste précis et exact, sans simplification scolaire ni ton de professeur ; vocabulaire technique en usage dans le métier (garde les termes anglais courants, avec leur traduction si besoin). Privilégie les cas concrets, les compromis, les pièges de la pratique et les erreurs classiques plutôt que les définitions seules.
+- Les exercices posent des questions de décision (« quel choix dans ce cas ? », « où est la faille ? ») autant que de mémoire. N'invente rien : si tu n'es pas sûr d'un fait, de la version d'un outil ou d'une norme, dis-le dans "warnings".`;
+
+/** Pupil wording becomes neutral for an adult learner (the JSON format does not change). */
+const forAdult = (text: string) =>
+	text
+		.replaceAll('un élève taperait', "l'apprenant taperait")
+		.replaceAll("l'élève", "l'apprenant")
+		.replaceAll('un titre du cahier', 'un titre du document')
+		.replaceAll('joins les photos du cours', 'joins le document');
+
+const rules = (grade: string) =>
+	RULES + (isTraining(grade) ? TRAINING_RULES : '') + generatorRules(grade);
+
+/** The finished prompt, worded for its reader. */
+const adapt = (grade: string, prompt: string) => (isTraining(grade) ? forAdult(prompt) : prompt);
 
 function context(ctx: PromptContext): string {
 	const lines = [
@@ -124,7 +154,9 @@ const request = (ctx: { request: string }, fallback: string) => ctx.request.trim
 /** Prompt for ONE sheet (`sheet@1`), added to the chapter. */
 export function sheetPrompt(ctx: PromptContext): string {
 	const prefix = idPrefix(ctx.subject, ctx.grade);
-	return `Tu prépares une fiche de révision pour un élève de ${ctx.grade}, au format JSON "${SHEET_FORMAT}".
+	return adapt(
+		ctx.grade,
+		`Tu prépares une fiche de révision pour ${learner(ctx.grade)}, au format JSON "${SHEET_FORMAT}".
 
 ${context(ctx)}
 Sujet de la fiche : ${request(ctx, '<précise ici la notion à réviser>')}.
@@ -135,7 +167,8 @@ où une fiche a cette forme :
 ${SHEET_SHAPE}
 
 ${rules(ctx.grade)}
-- L'identifiant de la fiche commence par "${prefix}" (ex. "${prefix}fractions").`;
+- L'identifiant de la fiche commence par "${prefix}" (ex. "${prefix}fractions").`
+	);
 }
 
 /** What the course prompt knows of the subject. */
@@ -175,7 +208,9 @@ function courseContext(ctx: CourseContext): string {
  */
 export function coursePrompt(ctx: CourseContext): string {
 	const prefix = idPrefix(ctx.subject, ctx.grade);
-	return `Tu prépares des fiches de révision pour un élève de ${ctx.grade}, à partir d'un cours (par exemple les photos du cahier jointes), au format JSON "${CHAPTERS_FORMAT}".
+	return adapt(
+		ctx.grade,
+		`Tu prépares des fiches de révision pour ${learner(ctx.grade)}, à partir ${courseSource(ctx.grade)}, au format JSON "${CHAPTERS_FORMAT}".
 
 ${courseContext(ctx)}
 Contenu du cours : ${request(ctx, '<précise ici les thèmes et notions, ou joins les photos du cours>')}.
@@ -192,7 +227,8 @@ Découpage en chapitres :
 - "title" : court et parlant, il dit de quoi parle le chapitre (ex. « Le prétérit », pas « Thème 2 »). "group" (facultatif) : la partie qui regroupe des chapitres voisins (ex. « Grammaire », « Vocabulaire ») ; reprends une partie existante quand elle convient.
 
 ${rules(ctx.grade)}
-- Les identifiants des fiches sont uniques dans tout le JSON et commencent par "${prefix}".`;
+- Les identifiants des fiches sont uniques dans tout le JSON et commencent par "${prefix}".`
+	);
 }
 
 /**

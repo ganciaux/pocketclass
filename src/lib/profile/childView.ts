@@ -1,4 +1,4 @@
-import type { Grade, Profile, WithId } from '#lib/data/types.ts';
+import { TRAINING_GRADE, type Grade, type Profile, type WithId } from '#lib/data/types.ts';
 import { displayName } from './display.ts';
 
 /**
@@ -19,13 +19,22 @@ export interface ChildView {
 	testing: boolean;
 }
 
+/**
+ * `ownSpace`: a parent learns for themselves (« Mon espace »): their own binder (the
+ * « Formation » subjects plus their extras), their own data, nothing is a test. A parent
+ * testing as a child wins over it (the session never sets both).
+ */
 export function childViewOf(
 	profile: WithId<Profile> | null,
-	testChild: WithId<Profile> | null
+	testChild: WithId<Profile> | null,
+	ownSpace = false
 ): ChildView | null {
 	if (profile?.role === 'child') return viewOf(profile, profile.id, false);
 	if (profile?.role === 'admin' && testChild?.role === 'child') {
 		return viewOf(testChild, profile.id, true);
+	}
+	if (profile?.role === 'admin' && ownSpace) {
+		return { ...viewOf(profile, profile.id, false), grade: TRAINING_GRADE };
 	}
 	return null;
 }

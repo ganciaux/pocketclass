@@ -6,7 +6,7 @@
 	import ParentsCard from '#lib/components/ParentsCard.svelte';
 	import { createChildProfile, watchChildProfiles } from '#lib/data/family.ts';
 	import { live } from '#lib/data/live.svelte.ts';
-	import { GRADES, type Grade } from '#lib/data/types.ts';
+	import { SCHOOL_GRADES, type SchoolGrade } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { displayName } from '#lib/profile/display.ts';
 	import { resolve } from '$app/paths';
@@ -15,7 +15,7 @@
 	const childProfilesLive = live(() => session.familyId && watchChildProfiles(session.familyId));
 
 	let firstName = $state('');
-	let grade = $state<Grade>('6e');
+	let grade = $state<SchoolGrade>('6e');
 	let saving = $state(false);
 	let errorMessage = $state<string | null>(null);
 
@@ -87,7 +87,7 @@
 			<label class="fieldset">
 				<span class="fieldset-legend">{fr.common.grade}</span>
 				<select class="select w-full" bind:value={grade}>
-					{#each GRADES as g (g)}<option value={g}>{g}</option>{/each}
+					{#each SCHOOL_GRADES as g (g)}<option value={g}>{g}</option>{/each}
 				</select>
 			</label>
 			{#if errorMessage}<p role="alert" class="alert alert-error alert-soft">{errorMessage}</p>{/if}

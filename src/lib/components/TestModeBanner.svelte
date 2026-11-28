@@ -30,13 +30,25 @@
 		}
 	}
 
+	async function leaveOwnSpace() {
+		session.stopOwnSpace();
+		await goto(resolve('/'));
+	}
+
 	async function stop() {
 		session.stopTest();
 		await goto(resolve('/'));
 	}
 </script>
 
-{#if session.childView?.testing}
+{#if session.ownSpace && session.childView}
+	<div class="flex flex-wrap items-center gap-2 bg-primary/15 px-4 py-2 text-sm" role="status">
+		<strong class="flex-1 basis-48">{fr.ownSpace.banner}</strong>
+		<button class="btn btn-soft btn-primary btn-sm" onclick={leaveOwnSpace}>
+			{fr.ownSpace.stop}
+		</button>
+	</div>
+{:else if session.childView?.testing}
 	<div class="flex flex-col gap-2 bg-info/15 px-4 py-2 text-sm" role="status">
 		<div class="flex flex-wrap items-center gap-2">
 			<strong class="flex-1 basis-48">{t.banner(session.childView.name)}</strong>

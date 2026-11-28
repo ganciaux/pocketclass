@@ -36,6 +36,7 @@ import { clearPreference, readPreference, writePreference } from '#lib/preferenc
  * unavailable (private browsing): test mode then lasts the session.
  */
 const testChildKey = (familyId: string) => `testChild.${familyId}`;
+const ownSpaceKey = (familyId: string) => `ownSpace.${familyId}`;
 
 /** The index points to a profile that is gone (e.g. a parent half-removed from a family). */
 class MissingProfileError extends Error {
@@ -72,6 +73,8 @@ class Session {
 	/** Real role: a linked child device (UI for children reads `childView`, which also covers tests). */
 	isChild = $derived(this.profile?.role === 'child');
 
+	/** A parent uses « Mon espace » (learns for themselves, real data): remembered per device. */
+	ownSpace = $state(false);
 	/** Child a parent is testing as (child test mode), and that child's live profile. */
 	testChildId = $state<string | null>(null);
 	#testChild = $state<WithId<Profile> | null>(null);
@@ -80,7 +83,7 @@ class Session {
 	 * What child pages show and whose data they use: a signed-in child, or a parent testing as
 	 * a child (that child's binder, the parent's own progress and notes). Null: parent view.
 	 */
-	childView = $derived(childViewOf(this.profile, this.#testChild));
+	childView = $derived(childViewOf(this.profile, this.#testChild, this.ownSpace));
 	/** Whose progress, notes, scores and points child pages read and write (null: parent view). */
 	ownerId = $derived(this.childView?.ownerId ?? null);
 
@@ -172,6 +175,7 @@ class Session {
 	startTest(childId: string): void {
 		const familyId = this.familyId;
 		if (!this.isAdmin || !familyId) return;
+		this.stopOwnSpace();
 		writePreference(testChildKey(familyId), childId);
 		this.#watchTestChild(familyId, childId);
 	}
@@ -181,6 +185,22 @@ class Session {
 		const familyId = this.familyId;
 		if (familyId) clearPreference(testChildKey(familyId));
 		this.#endTest();
+	}
+
+	/** Parent: « Mon espace », their own learning binder (ends a child test first). */
+	startOwnSpace(): void {
+		const familyId = this.familyId;
+		if (!this.isAdmin || !familyId) return;
+		this.stopTest();
+		writePreference(ownSpaceKey(familyId), '1');
+		this.ownSpace = true;
+	}
+
+	/** Parent: back to the parent view. */
+	stopOwnSpace(): void {
+		const familyId = this.familyId;
+		if (familyId) clearPreference(ownSpaceKey(familyId));
+		this.ownSpace = false;
 	}
 
 	#watchTestChild(familyId: string, childId: string): void {
@@ -243,6 +263,7 @@ class Session {
 		for (const stop of this.#stops) stop();
 		this.#stops = [];
 		this.#endTest();
+		this.ownSpace = false;
 		this.familyId = null;
 		this.profile = null;
 		this.pendingInvite = null;
@@ -321,6 +342,7 @@ class Session {
 				navigator.storage?.persist?.().catch(() => {});
 				const testChildId = readPreference(testChildKey(index.familyId));
 				if (testChildId) this.#watchTestChild(index.familyId, testChildId);
+				else this.ownSpace = readPreference(ownSpaceKey(index.familyId)) === '1';
 			}
 			// Open listeners are not re-checked when access is revoked: a child device watches
 			// its own entry to notice at once that the parent unlinked it.
