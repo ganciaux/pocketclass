@@ -143,7 +143,8 @@ const httpsUrl = z
 	.refine(
 		(value) => {
 			try {
-				return new URL(value).protocol === 'https:';
+				// `https:example.com` parses as https but would be a relative link in the page.
+				return /^https:\/\//i.test(value) && new URL(value).protocol === 'https:';
 			} catch {
 				return false;
 			}

@@ -641,7 +641,8 @@ export const fr = {
 		startHelp: 'Tu vois son classeur, mais ta progression et tes remarques restent à toi.',
 		banner: (name: string) => `Mode test : classeur de ${name}`,
 		reset: 'Remettre à zéro',
-		resetConfirm: 'Effacer ta progression et tes remarques de test ?',
+		resetConfirm:
+			'Effacer toute ta progression de parent : tests, « Mon espace », points et remarques ?',
 		resetFailed: "La remise à zéro n'a pas fonctionné.",
 		stop: 'Quitter'
 	},

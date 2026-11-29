@@ -3,12 +3,6 @@ import { RESOURCE_FILE_MAX_BYTES } from '#lib/schemas/sheet.ts';
 /** What a PDF picked by the parent may be refused for (the sheet keeps small PDFs only). */
 export type PdfProblem = 'notPdf' | 'tooLarge';
 
-export class PdfRefusedError extends Error {
-	constructor(readonly problem: PdfProblem) {
-		super(`PDF refused: ${problem}`);
-	}
-}
-
 /** `null` when the file can be attached: a PDF of at most RESOURCE_FILE_MAX_BYTES. */
 export function pdfProblem(file: Pick<File, 'name' | 'type' | 'size'>): PdfProblem | null {
 	const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
@@ -16,10 +10,8 @@ export function pdfProblem(file: Pick<File, 'name' | 'type' | 'size'>): PdfProbl
 	return file.size > RESOURCE_FILE_MAX_BYTES ? 'tooLarge' : null;
 }
 
-/** The file as a `data:application/pdf;base64,…` URL (throws `PdfRefusedError` if refused). */
+/** The file as a `data:application/pdf;base64,…` URL (check `pdfProblem` first). */
 export function pdfFileToDataUrl(file: File): Promise<string> {
-	const problem = pdfProblem(file);
-	if (problem) return Promise.reject(new PdfRefusedError(problem));
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
 		reader.onerror = () => reject(reader.error ?? new Error('PDF unreadable'));

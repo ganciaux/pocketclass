@@ -88,6 +88,15 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
   les voit toutes (`/parent/notes`) et les marque vues ou réglées.
 - **Identité visuelle** : thèmes clair et sombre tirés du logo, icônes de l'app (livre et
   crayon-fusée, sans le texte), icônes de matières, animations.
+- **Apprendre à tout âge (2026-11-28)** : niveau « Formation » pour les matières des adultes
+  (sécurité, design patterns, IA…), vue « Mon espace » du parent (ses propres points, cartes
+  et erreurs), prompts « apprenant adulte », blocs de code colorés (highlight.js) et extraits
+  de code dans les énoncés, « Pour aller plus loin » : liens https écrits par l'IA et petits
+  PDF (500 Ko) ajoutés par le parent.
+- **Ce que l'enfant a répondu (2026-11-29)** : « Ta réponse » dans la correction du contrôle
+  et du contrôle général ; chaque activité garde ses réponses fausses (question, réponse,
+  bonne réponse), à ouvrir sous sa ligne dans l'historique (enfant et parent), pour les
+  activités faites depuis.
 - **Outillage** : emulators sur les ports 8180 (Firestore) et 5050 (Hosting), tests des règles
   Firestore, `npm run verify` puis `npm run prod` pour déployer.
 
@@ -113,6 +122,11 @@ révision, historique d'activité, fiches plus courtes avec vue « Résumé », 
 - Glisser-déposer au doigt (iPhone et Android) : une matière dans « Gérer les classeurs », et
   un exercice « remettre dans l'ordre » côté enfant ; la page ne doit pas défiler pendant le
   glissement.
+- Matières « Formation » : « Mon espace » sur un téléphone, ajouter puis supprimer un PDF sur
+  une fiche, vérifier les liens proposés par l'IA. **Les règles Firestore ont changé**
+  (`resourceFiles`) : `npm run prod`, pas `deploy:app` seul.
+- « Remettre à zéro » (mode test) efface aussi les données de « Mon espace » du parent (même
+  profil) : le message le dit. Séparer les deux demanderait de marquer les données de test.
 - Réimport : coller un chapitre exporté (puis retouché) dans la page de **ce** chapitre ;
   corriger d'abord les « -> » laissés par Gemini dans le chapitre de français.
 
@@ -172,6 +186,13 @@ Conception : `docs/superpowers/specs/2026-11-25-practice-design.md` et
 
 Notées telles quelles, sans décision. La colonne « À savoir » relie chaque idée à ce qui
 existe déjà ou signale ce qu'il faudra trancher.
+
+### Apprendre à tout âge
+
+| Idée | À savoir |
+| --- | --- |
+| Schémas et diagrammes (boîtes et flèches) dessinés par l'app. | Même principe que les figures de géométrie : l'IA décrit, l'app dessine (pas de SVG étranger). En attendant, un schéma ASCII dans un bloc de code. |
+| Questions où l'on exécute du code. | Hors du périmètre de la première version (couleurs seulement) ; demande un bac à sable sûr dans le navigateur. |
 
 ### Remarques et photos
 

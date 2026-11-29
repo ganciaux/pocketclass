@@ -346,6 +346,11 @@ describe('sheetSchema', () => {
 			expect(withResources([])).toEqual([]);
 		});
 
+		it('accepts the same link twice (the page keys its list by position)', () => {
+			const same = link('https://owasp.org/Top10/');
+			expect(withResources([same, same])).toEqual([]);
+		});
+
 		it('refuse anything but https: http, javascript:, data:, relative and invalid links', () => {
 			for (const url of [
 				'http://owasp.org',
@@ -353,7 +358,8 @@ describe('sheetSchema', () => {
 				'data:text/html,<script>alert(1)</script>',
 				'/Top10',
 				'owasp.org',
-				'https://'
+				'https://',
+				'https:example.com'
 			]) {
 				expect(withResources([link(url)]), url).not.toEqual([]);
 			}

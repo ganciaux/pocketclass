@@ -150,7 +150,8 @@ describe('prompts', () => {
 			const prompt = sheetPrompt(training);
 			expect(prompt).toContain('pour un apprenant adulte (développeur confirmé)');
 			expect(prompt).toContain('Niveau professionnel');
-			expect(prompt).not.toContain('élève');
+			// Each of these once slipped through a rewording (forAdult replaces literal strings).
+			for (const word of ['élève', 'cahier', 'photos']) expect(prompt).not.toContain(word);
 			expect(prompt).toContain('commence par "design-formation-"');
 		});
 
@@ -175,6 +176,14 @@ describe('prompts', () => {
 			expect(prompt).toContain("d'un cours ou d'une documentation");
 			expect(prompt).not.toContain('élève');
 			expect(prompt).not.toContain('cahier');
+			// The example shown when the request is empty must not talk about photos either.
+			const empty = coursePrompt({
+				...course,
+				request: '',
+				subject: 'Sécurité',
+				grade: 'Formation'
+			});
+			expect(empty).not.toContain('photos');
 		});
 
 		it('keeps the pupil wording for a school grade', () => {

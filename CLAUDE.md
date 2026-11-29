@@ -816,8 +816,9 @@ btn-error`) with a trash icon; the child home links are big rows (icon, title, h
   - **« Mon espace »**: a parent learns for themselves. `session.ownSpace` (per device,
     `localStorage` `ownSpace.{familyId}`, like the test child) makes `childViewOf(profile, test,
 ownSpace)` return the parent's own view: grade `Formation` + their `extraSubjects`, `ownerId`
-    = their profile, `testing: false` (real points, cards and mistakes; never wiped by
-    « Remettre à zéro »). A test child wins over it; starting one ends the other. Banner in
+    = their profile, `testing: false` (real points, cards and mistakes). It shares the parent's profile with the test mode, so
+    « Remettre à zéro » also wipes it: the confirmation says so (review 2026-11-29: a split would need
+    the test data under its own marker). A test child wins over it; starting one ends the other. Banner in
     `TestModeBanner` (« Espace parent » to leave). Children get these subjects through
     `extraSubjects`. No rules change (admins already write their own profile data).
   - **Code**: `highlight.js` (core + bash, csharp, dockerfile, go, java, javascript, json,

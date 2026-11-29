@@ -11,7 +11,7 @@
 	} from '#lib/data/resourceFiles.ts';
 	import type { ConceptRecord } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
-	import { PdfRefusedError, pdfBlobUrl, pdfFileToDataUrl } from '#lib/profile/pdf.ts';
+	import { pdfBlobUrl, pdfFileToDataUrl, pdfProblem } from '#lib/profile/pdf.ts';
 
 	/**
 	 * « Pour aller plus loin »: the links written by the AI (https, new tab) and the small PDFs the
@@ -58,6 +58,11 @@
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file) return;
+		const problem = pdfProblem(file);
+		if (problem) {
+			error = t[problem];
+			return;
+		}
 		busy = true;
 		error = null;
 		try {
@@ -70,12 +75,7 @@
 			);
 		} catch (failure) {
 			console.error('[resource file]', failure);
-			error =
-				failure instanceof PdfRefusedError
-					? failure.problem === 'tooLarge'
-						? t.tooLarge
-						: t.notPdf
-					: t.failed;
+			error = t.failed;
 		} finally {
 			busy = false;
 		}
@@ -88,7 +88,7 @@
 			<h2 class="card-title">{t.title}</h2>
 			{#if links.length > 0 || files.length > 0}
 				<ul class="flex flex-col gap-2">
-					{#each links as link (link.url)}
+					{#each links as link, i (i)}
 						<li>
 							<a
 								class="btn btn-soft btn-primary h-auto min-h-11 w-full justify-start py-2 text-start"
