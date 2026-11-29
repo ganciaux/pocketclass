@@ -11,7 +11,7 @@
 	import { combine } from '#lib/data/sources.ts';
 	import type { ConceptRecord, WithId } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
-	import type { PlayableExercise } from '#lib/practice/answers.ts';
+	import { resultOf, type PlayableExercise } from '#lib/practice/answers.ts';
 	import {
 		buildReview,
 		dueMistakes,
@@ -56,8 +56,8 @@
 		scrollTo({ top: 0 });
 	}
 
-	function answer(correct: boolean) {
-		results.push({ exerciseId: questions[index].exercise.id, correct });
+	function answer(correct: boolean, given: string[]) {
+		results.push(resultOf(questions[index].exercise, correct, given));
 		answered = true;
 	}
 

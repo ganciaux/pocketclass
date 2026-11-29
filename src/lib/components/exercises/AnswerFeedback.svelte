@@ -6,14 +6,36 @@
 
 	/**
 	 * After an answer: right or wrong, the right answer when it was wrong, and the explanation.
-	 * `correct` null: self-assessed, only the explanation is shown.
+	 * `correct` null: self-assessed, only the explanation is shown. `given`: what the child
+	 * answered, for a correction page where the question is no longer on screen.
 	 */
 	let {
 		correct,
 		solution,
-		explanation
-	}: { correct: boolean | null; solution: string[]; explanation?: string } = $props();
+		explanation,
+		given = []
+	}: {
+		correct: boolean | null;
+		solution: string[];
+		explanation?: string;
+		given?: string[];
+	} = $props();
 </script>
+
+{#snippet lines(label: string, list: string[])}
+	{#if list.length > 0}
+		<div>
+			<span class="text-sm font-bold">{label} :</span>
+			{#if list.length === 1}
+				<span>{@html renderInline(list[0])}</span>
+			{:else}
+				<ul class="mt-1 flex flex-col gap-0.5">
+					{#each list as line, i (i)}<li>{@html renderInline(line)}</li>{/each}
+				</ul>
+			{/if}
+		</div>
+	{/if}
+{/snippet}
 
 {#if correct !== null || explanation}
 	<div
@@ -31,17 +53,9 @@
 				{correct ? fr.practice.correct : fr.practice.wrong}
 			</strong>
 		{/if}
-		{#if correct === false && solution.length > 0}
-			<div>
-				<span class="text-sm font-bold">{fr.practice.expected} :</span>
-				{#if solution.length === 1}
-					<span>{@html renderInline(solution[0])}</span>
-				{:else}
-					<ul class="mt-1 flex flex-col gap-0.5">
-						{#each solution as line, i (i)}<li>{@html renderInline(line)}</li>{/each}
-					</ul>
-				{/if}
-			</div>
+		{#if correct === false}
+			{@render lines(fr.practice.given, given)}
+			{@render lines(fr.practice.expected, solution)}
 		{/if}
 		{#if explanation}
 			<p class="flex gap-2">

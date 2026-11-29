@@ -554,6 +554,20 @@ describe('child writes', () => {
 			createdAt: serverTimestamp()
 		};
 		await assertSucceeds(setDoc(at(kid, `${lea}/attempts/a1`), attempt));
+		// A wrong answer keeps what was asked, answered and expected (activity history).
+		await assertSucceeds(
+			setDoc(at(kid, `${lea}/attempts/a7`), {
+				...attempt,
+				answers: [
+					{ exerciseId: 'e1', correct: true },
+					{
+						exerciseId: 'e2~3',
+						correct: false,
+						miss: { prompt: 'Q', given: ['1'], solution: ['2'] }
+					}
+				]
+			})
+		);
 		await assertSucceeds(setDoc(at(kid, `${lea}/attempts/a3`), { ...attempt, mode: 'timed' }));
 		await assertSucceeds(setDoc(at(kid, `${lea}/attempts/a4`), { ...attempt, mode: 'review' }));
 		await assertSucceeds(setDoc(at(kid, `${lea}/attempts/a6`), { ...attempt, mode: 'general' }));

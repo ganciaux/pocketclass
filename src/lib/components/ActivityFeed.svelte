@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { SUBJECT_BORDER } from '#lib/binder/colors.ts';
+	import AnswerFeedback from '#lib/components/exercises/AnswerFeedback.svelte';
 	import LoadState from '#lib/components/LoadState.svelte';
 	import SubjectBadge from '#lib/components/SubjectBadge.svelte';
 	import { watchActivity } from '#lib/data/activity.ts';
 	import { live } from '#lib/data/live.svelte.ts';
 	import { formatTime, fr } from '#lib/i18n/fr.ts';
-	import { renderInline } from '#lib/render/markdown.ts';
+	import { renderInline, renderMarkdown } from '#lib/render/markdown.ts';
 	import { activityDays, activityEntries } from '#lib/stats/activity.ts';
 	import { resolve } from '$app/paths';
 
@@ -70,7 +71,7 @@
 							subject ? SUBJECT_BORDER[subject.color] : 'border-base-300'
 						]}
 						<!-- A row opens its sheet: the whole card is the link (mustard border on hover). -->
-						<li>
+						<li class="flex flex-col gap-1">
 							{#if sheet}
 								<a
 									class={['link-card', cardClass]}
@@ -80,6 +81,30 @@
 								</a>
 							{:else}
 								<div class={cardClass}>{@render rowBody()}</div>
+							{/if}
+							{#if entry.misses.length > 0}
+								<!-- Outside the link: a row opens its sheet, this opens the wrong answers. -->
+								<details class="group">
+									<summary class="btn btn-ghost btn-sm">
+										{t.misses(entry.misses.length)}
+									</summary>
+									<ul class="mt-2 flex flex-col gap-2">
+										{#each entry.misses as miss, i (i)}
+											<li class="card card-border bg-base-100">
+												<div class="card-body gap-2 p-4">
+													{#if miss.prompt}
+														<div class="prose">{@html renderMarkdown(miss.prompt)}</div>
+													{/if}
+													<AnswerFeedback
+														correct={false}
+														given={miss.given}
+														solution={miss.solution}
+													/>
+												</div>
+											</li>
+										{/each}
+									</ul>
+								</details>
 							{/if}
 						</li>
 						{#snippet rowBody()}

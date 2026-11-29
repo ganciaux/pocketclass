@@ -14,7 +14,7 @@
 	}: {
 		choices: { label: string; value: string }[];
 		answer: string;
-		onanswer: (correct: boolean) => void;
+		onanswer: (correct: boolean, value: string) => void;
 	} = $props();
 
 	let picked = $state<string | null>(null);
@@ -22,7 +22,7 @@
 	function pick(value: string) {
 		if (picked !== null) return;
 		picked = value;
-		onanswer(value === answer);
+		onanswer(value === answer, value);
 	}
 </script>
 

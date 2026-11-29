@@ -13,7 +13,7 @@
 	import { countStart, watchConceptProgress } from '#lib/data/progress.ts';
 	import type { ConceptRecord, WithId } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
-	import type { PlayableExercise } from '#lib/practice/answers.ts';
+	import { resultOf, type PlayableExercise } from '#lib/practice/answers.ts';
 	import { buildPracticeSeries, isEmpty, type PracticeSet } from '#lib/practice/generated.ts';
 	import { scoreOf, shuffle, wrongIds, type Result } from '#lib/practice/series.ts';
 	import { resolve } from '$app/paths';
@@ -77,8 +77,8 @@
 		}
 	});
 
-	function answer(correct: boolean) {
-		results.push({ exerciseId: series[index].id, correct });
+	function answer(correct: boolean, given: string[]) {
+		results.push(resultOf(series[index], correct, given));
 		answered = true;
 	}
 

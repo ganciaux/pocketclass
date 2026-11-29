@@ -14,7 +14,12 @@
 	import { countStart, watchConceptProgress } from '#lib/data/progress.ts';
 	import type { AssessmentRecord, ConceptRecord, ExerciseRecord, WithId } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
-	import { correctionOf, exercisePrompt, type PlayableExercise } from '#lib/practice/answers.ts';
+	import {
+		correctionOf,
+		exercisePrompt,
+		resultOf,
+		type PlayableExercise
+	} from '#lib/practice/answers.ts';
 	import {
 		assessmentOutcome,
 		assessmentPool,
@@ -93,8 +98,8 @@
 		if (session.familyId && profileId) countStart(session.familyId, profileId, sheet, 'assessment');
 	}
 
-	function answer(correct: boolean, concept: WithId<ConceptRecord>) {
-		results.push({ exerciseId: questions[index].id, correct });
+	function answer(correct: boolean, given: string[], concept: WithId<ConceptRecord>) {
+		results.push(resultOf(questions[index], correct, given));
 		if (index + 1 < questions.length) {
 			index++;
 			return;
@@ -145,7 +150,7 @@
 									<ExercisePlayer
 										exercise={questions[index]}
 										figures={concept.figures}
-										onanswer={(correct) => answer(correct, concept)}
+										onanswer={(correct, given) => answer(correct, given, concept)}
 										feedback={false}
 									/>
 								{/key}
@@ -213,6 +218,7 @@
 										<AnswerFeedback
 											correct={correct ? null : false}
 											solution={correctionOf(question)}
+											given={results[i]?.miss?.given}
 											explanation={question.explanation}
 										/>
 									</div>

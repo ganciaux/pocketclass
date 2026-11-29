@@ -127,6 +127,17 @@ export interface PracticeScore {
 	total: number;
 }
 
+/**
+ * A wrong answer kept in the run's history: what was asked, what the child answered and the
+ * right answer (lines of inline Markdown). Stored with the question itself because a generated
+ * question cannot be rebuilt and a re-imported sheet may have changed.
+ */
+export interface Miss {
+	prompt: string;
+	given: string[];
+	solution: string[];
+}
+
 export const ATTEMPT_MODES = ['series', 'timed', 'assessment', 'review', 'general'] as const;
 export type AttemptMode = (typeof ATTEMPT_MODES)[number];
 
@@ -139,7 +150,7 @@ export interface AttemptRecord extends PracticeScore {
 	subjectId: string;
 	chapterId: string;
 	mode: AttemptMode;
-	answers: { exerciseId: string; correct: boolean }[];
+	answers: { exerciseId: string; correct: boolean; miss?: Miss }[];
 	/** Null while the write is pending (server timestamp). */
 	createdAt: Timestamp | null;
 }

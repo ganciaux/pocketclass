@@ -1,5 +1,5 @@
 import { passed, DEFAULT_PASS_RATE } from '#lib/practice/assessment.ts';
-import type { AttemptMode } from '#lib/data/types.ts';
+import type { AttemptMode, Miss } from '#lib/data/types.ts';
 
 /**
  * Activity history of a profile (« Mon activité » and the parent's statistics): the finished
@@ -18,6 +18,8 @@ export interface ActivityAttempt {
 	mode: AttemptMode;
 	correct: number;
 	total: number;
+	/** Older runs have no `miss` (only right / wrong). */
+	answers?: { correct: boolean; miss?: Miss }[];
 	createdAt: Time | null;
 }
 
@@ -41,6 +43,8 @@ export interface ActivityEntry {
 	passed: boolean | null;
 	/** Points earned by this run (assessment or revision), 0 if none. */
 	points: number;
+	/** The wrong answers kept with the run (what was asked, answered, expected). */
+	misses: Miss[];
 	/** Ms; Infinity while the write is pending (just finished). */
 	at: number;
 }
@@ -81,6 +85,7 @@ export function activityEntries(
 					? passed(score, passRates.get(a.conceptId) ?? DEFAULT_PASS_RATE)
 					: null,
 			points: line?.amount ?? 0,
+			misses: (a.answers ?? []).flatMap((answer) => (answer.miss ? [answer.miss] : [])),
 			at: millis(a.createdAt)
 		};
 	});
@@ -93,6 +98,7 @@ export function activityEntries(
 			score: null,
 			passed: null,
 			points: line.amount,
+			misses: [],
 			at: millis(line.createdAt)
 		});
 	}

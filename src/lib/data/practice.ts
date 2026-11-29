@@ -97,7 +97,11 @@ function saveAttempt(
 		...where,
 		mode,
 		...score,
-		answers: results.map(({ exerciseId, correct }) => ({ exerciseId, correct })),
+		answers: results.map(({ exerciseId, correct, miss }) => ({
+			exerciseId,
+			correct,
+			...(miss ? { miss } : {})
+		})),
 		createdAt: serverTimestamp()
 	});
 	batch.set(

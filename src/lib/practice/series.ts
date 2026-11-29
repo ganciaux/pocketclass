@@ -1,3 +1,5 @@
+import type { Miss } from '#lib/data/types.ts';
+
 /**
  * Practice series: which exercises can be played, how a series is drawn, scores. Pure module
  * (unit-tested); `random` is injectable for deterministic tests.
@@ -61,6 +63,8 @@ export function buildSeries<E extends { keyPoint: string }>(
 export interface Result {
 	exerciseId: string;
 	correct: boolean;
+	/** Only for a wrong answer (see `resultOf`). */
+	miss?: Miss;
 }
 
 export interface Score {

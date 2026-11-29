@@ -188,6 +188,7 @@ export const fr = {
 		correct: 'Bonne réponse !',
 		wrong: 'Pas tout à fait.',
 		expected: 'La bonne réponse',
+		given: 'Ta réponse',
 		why: 'Pourquoi',
 		score: (correct: number, total: number) => `${correct} / ${total}`,
 		cheer: (rate: number) =>
@@ -463,6 +464,8 @@ export const fr = {
 		dayPoints: (n: number) => `+${plural(n, 'point')}`,
 		challengeScore: (n: number) => plural(n, 'bonne réponse', 'bonnes réponses'),
 		deletedSheet: 'Fiche supprimée',
+		/** Opens the wrong answers of a run. */
+		misses: (n: number) => `Voir ${plural(n, 'erreur')}`,
 		more: 'Voir plus',
 		empty: 'Rien pour le moment : fais une série, un défi ou un contrôle !',
 		emptyWindow: 'Rien ces derniers jours.',

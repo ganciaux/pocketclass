@@ -4,6 +4,8 @@
 	import {
 		checkAnswer,
 		exercisePrompt,
+		givenOf,
+		type ResponseOf,
 		solutionOf,
 		type PlayableExercise
 	} from '#lib/practice/answers.ts';
@@ -33,7 +35,8 @@
 		exercise: PlayableExercise;
 		/** The sheet's figures: the one the exercise names is drawn above the question. */
 		figures?: Figure[];
-		onanswer: (correct: boolean) => void;
+		/** `given`: what was answered (lines of inline Markdown), empty when self-assessed. */
+		onanswer: (correct: boolean, given: string[]) => void;
 		/** False (timed challenge): right / wrong and the right answer only. */
 		explain?: boolean;
 		/** False (assessment): nothing after the answer, the correction comes at the end. */
@@ -44,10 +47,18 @@
 	let result = $state<boolean | null>(null);
 	const selfAssessed = $derived(exercise.type === 'pair' || exercise.type === 'paper');
 
+	let given: string[] = [];
+
 	function answer(correct: boolean) {
 		if (result !== null) return;
 		result = correct;
-		onanswer(correct);
+		onanswer(correct, given);
+	}
+
+	/** Checks a response and remembers it for `onanswer`. */
+	function verify<E extends PlayableExercise>(e: E, response: ResponseOf<E>) {
+		given = givenOf(e, response);
+		return checkAnswer(e, response);
 	}
 
 	// Fixed for this showing: options order and the side of a two-way card.
@@ -75,7 +86,15 @@
 	{/if}
 
 	{#if exercise.type === 'mcq'}
-		<ChoiceExercise {choices} answer={exercise.answer} onanswer={answer} />
+		{@const e = exercise}
+		<ChoiceExercise
+			{choices}
+			answer={e.answer}
+			onanswer={(correct, value) => {
+				given = givenOf(e, value);
+				answer(correct);
+			}}
+		/>
 	{:else if exercise.type === 'true_false'}
 		{@const tf = exercise}
 		<ChoiceExercise
@@ -84,26 +103,29 @@
 				{ label: t.false, value: 'false' }
 			]}
 			answer={String(tf.answer)}
-			onanswer={answer}
+			onanswer={(correct, value) => {
+				given = givenOf(tf, value === 'true');
+				answer(correct);
+			}}
 		/>
 	{:else if exercise.type === 'calculation' || exercise.type === 'open'}
 		{@const e = exercise}
-		<TextExercise check={(given) => checkAnswer(e, given)} onanswer={answer} />
+		<TextExercise check={(response) => verify(e, response)} onanswer={answer} />
 	{:else if exercise.type === 'cloze'}
 		{@const e = exercise}
-		<ClozeExercise text={e.text} check={(given) => checkAnswer(e, given)} onanswer={answer} />
+		<ClozeExercise text={e.text} check={(response) => verify(e, response)} onanswer={answer} />
 	{:else if exercise.type === 'ordering'}
 		{@const e = exercise}
-		<OrderingExercise items={e.items} check={(given) => checkAnswer(e, given)} onanswer={answer} />
+		<OrderingExercise items={e.items} check={(response) => verify(e, response)} onanswer={answer} />
 	{:else if exercise.type === 'match'}
 		{@const e = exercise}
-		<MatchExercise pairs={e.pairs} check={(given) => checkAnswer(e, given)} onanswer={answer} />
+		<MatchExercise pairs={e.pairs} check={(response) => verify(e, response)} onanswer={answer} />
 	{:else if exercise.type === 'categorize'}
 		{@const e = exercise}
 		<CategorizeExercise
 			categories={e.categories}
 			items={e.items}
-			check={(given) => checkAnswer(e, given)}
+			check={(response) => verify(e, response)}
 			onanswer={answer}
 		/>
 	{:else if exercise.type === 'pair'}

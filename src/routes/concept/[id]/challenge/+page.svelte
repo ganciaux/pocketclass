@@ -10,7 +10,7 @@
 	import { countStart, watchConceptProgress } from '#lib/data/progress.ts';
 	import type { ConceptRecord, WithId } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
-	import type { PlayableExercise } from '#lib/practice/answers.ts';
+	import { resultOf, type PlayableExercise } from '#lib/practice/answers.ts';
 	import {
 		CHALLENGE_MAX_ANSWERS,
 		CHALLENGE_MIN_EXERCISES,
@@ -83,9 +83,9 @@
 		}, 200);
 	}
 
-	function answer(correct: boolean) {
+	function answer(correct: boolean, given: string[]) {
 		if (phase !== 'playing' || !current) return;
-		results.push({ exerciseId: current.id, correct });
+		results.push(resultOf(current, correct, given));
 		if (results.length >= CHALLENGE_MAX_ANSWERS) return finish();
 		advance = setTimeout(
 			() => {

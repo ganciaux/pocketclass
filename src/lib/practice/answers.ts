@@ -1,6 +1,8 @@
 import { fr } from '#lib/i18n/fr.ts';
 import { equals, isIrreducible, parseFraction } from '#lib/math/fraction.ts';
+import type { Miss } from '#lib/data/types.ts';
 import type { Exercise } from '#lib/schemas/common.ts';
+import type { Result } from './series.ts';
 
 /**
  * Answer checking for every exercise type the player shows. Pure module (unit-tested).
@@ -153,6 +155,45 @@ export function correctionOf(exercise: PlayableExercise): string[] {
 }
 
 /**
+ * What the child answered, as lines of inline Markdown in the same shape as `solutionOf`, so a
+ * correction can show both. Empty for pair / paper (self-assessed, nothing was typed).
+ */
+export function givenOf<E extends PlayableExercise>(
+	exercise: E,
+	response: ResponseOf<E>
+): string[] {
+	const r = response as never;
+	switch (exercise.type) {
+		case 'mcq':
+		case 'calculation':
+		case 'open':
+			return [String(r)];
+		case 'true_false':
+			return [r ? fr.practice.true : fr.practice.false];
+		case 'cloze': {
+			const given = r as string[];
+			let n = 0;
+			return [exercise.text.replace(BLANK, () => `**${(given[n++] ?? '').trim()}**`)];
+		}
+		case 'ordering':
+			return (r as string[]).map((item, i) => `${i + 1}. ${item}`);
+		case 'match':
+			return exercise.pairs.map((p, i) => `${p.left} → ${(r as string[])[i]}`);
+		case 'categorize':
+			return exercise.categories.map(
+				(category) =>
+					`**${category}** : ${exercise.items
+						.filter((_, i) => (r as string[])[i] === category)
+						.map((item) => item.text)
+						.join(', ')}`
+			);
+		case 'pair':
+		case 'paper':
+			return [];
+	}
+}
+
+/**
  * The right answer as lines of inline Markdown, shown after a wrong answer. Empty when the child
  * already sees it (choice buttons) or saw it (pair, paper: self-assessed after seeing the answer).
  */
@@ -183,4 +224,16 @@ export function solutionOf(exercise: PlayableExercise): string[] {
 		case 'paper':
 			return [];
 	}
+}
+
+/**
+ * The result of one answered question. A wrong answer also keeps what was asked, answered and
+ * expected, for the activity history. Self-assessed cards (pair, paper) keep nothing more: no
+ * answer was typed and the child saw the right one.
+ */
+export function resultOf(exercise: PlayableExercise, correct: boolean, given: string[]): Result {
+	const result: Result = { exerciseId: exercise.id, correct };
+	if (correct || exercise.type === 'pair' || exercise.type === 'paper') return result;
+	const miss: Miss = { prompt: exercisePrompt(exercise), given, solution: correctionOf(exercise) };
+	return { ...result, miss };
 }

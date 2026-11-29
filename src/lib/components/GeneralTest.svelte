@@ -11,7 +11,7 @@
 	import { saveGeneral } from '#lib/data/mistakes.ts';
 	import type { Chapter, ConceptRecord, WithId } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
-	import { correctionOf, exercisePrompt } from '#lib/practice/answers.ts';
+	import { correctionOf, exercisePrompt, resultOf } from '#lib/practice/answers.ts';
 	import { assessmentPool } from '#lib/practice/assessment.ts';
 	import {
 		adviceMinutes,
@@ -82,8 +82,8 @@
 		scrollTo({ top: 0 });
 	}
 
-	function answer(correct: boolean) {
-		results.push({ exerciseId: questions[index].exercise.id, correct });
+	function answer(correct: boolean, given: string[]) {
+		results.push(resultOf(questions[index].exercise, correct, given));
 		if (index + 1 < questions.length) {
 			index++;
 			return;
@@ -226,6 +226,7 @@
 							<AnswerFeedback
 								correct={correct ? null : false}
 								solution={correctionOf(question.exercise)}
+								given={results[i]?.miss?.given}
 								explanation={question.exercise.explanation}
 							/>
 						</div>

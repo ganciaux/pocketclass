@@ -33,6 +33,20 @@ const line = (id: string, extra: Partial<ActivityLine>): ActivityLine => ({
 });
 
 describe('activityEntries', () => {
+	it('keeps the wrong answers of a run, none for an older run or a points line', () => {
+		const miss = { prompt: 'Q', given: ['1'], solution: ['2'] };
+		const entries = activityEntries(
+			[
+				attempt('new', {
+					answers: [{ correct: true }, { correct: false, miss }]
+				}),
+				attempt('old', { createdAt: at(noon - HOUR) })
+			],
+			[line('orphan', { kind: 'assessment', createdAt: at(noon - 5 * HOUR) })]
+		);
+		expect(entries.map((e) => e.misses)).toEqual([[miss], [], []]);
+	});
+
 	it('puts the points of a batch on its run, newest first', () => {
 		const entries = activityEntries(
 			[

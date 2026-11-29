@@ -839,6 +839,19 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   - Not done: diagrams (an app-drawn boxes-and-arrows format like the geometry figures, later;
     until then an ASCII sketch in a code block), questions that run code.
 
+- 2026-11-29 — **What the child answered, in the correction and the history** (user's request:
+  « on ne peut pas voir ce que l'on a écrit », then « savoir ce qui a coincé »). Each exercise
+  component hands its answer to `ExercisePlayer`, which gives `onanswer(correct, given)`
+  (`givenOf`, pure: the answer as lines of inline Markdown, same shape as `solutionOf`).
+  `resultOf(exercise, correct, given)` builds the `Result`: a **wrong** answer also carries
+  `miss: { prompt, given, solution }` (`Miss` in `data/types.ts`), stored in `attempts.answers`
+  with the question itself (a generated question cannot be rebuilt, a re-imported sheet may have
+  changed); right answers and self-assessed cards (pair, paper) keep nothing more. No rules change
+  (`answers` is only a list of the right size; a rules case pins a `miss`). The assessment and
+  general-test corrections show « Ta réponse » (`AnswerFeedback given`); `<ActivityFeed>` opens
+  the misses of a run under its row (« Voir n erreurs », outside the sheet link), for the child and
+  the parent. Only runs made after this change have them.
+
 ## Firestore model
 
 ```
@@ -872,7 +885,7 @@ families/{familyId}                            { name, admins: [uid], createdAt 
                                                  challengeBest = right answers in 60 s; failedAt = « Raté » stamp;
                                                  revisedAt = last paid revision, revisionCount = its ledger suffix)
   profiles/{profileId}/attempts/{attemptId}    { conceptId, subjectId, chapterId, mode: series|timed|assessment|review|general, correct,
-                                                 total, answers: [{ exerciseId, correct }], createdAt }   (create only)
+                                                 total, answers: [{ exerciseId, correct, miss? }], createdAt }   (create only)
   profiles/{profileId}/pointsLedger/{entryId}  { kind: assessment|revision, conceptId, subjectId, chapterId, amount, createdAt }
                                                  (id assessment-<sheet>: once per sheet; revision-<sheet>-<n>: a
                                                  series ≥ 70 % on an acquired sheet, once a week; create only)

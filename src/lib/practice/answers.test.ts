@@ -4,6 +4,8 @@ import {
 	checkAnswer,
 	clozeAnswers,
 	clozeParts,
+	givenOf,
+	resultOf,
 	normalizeText,
 	sameAnswer,
 	solutionOf
@@ -195,5 +197,93 @@ describe('solutionOf', () => {
 				})
 			)
 		).toEqual([]);
+	});
+});
+
+describe('givenOf', () => {
+	it('writes what was answered in the same shape as the solution', () => {
+		const mcq = ex<Extract<Exercise, { type: 'mcq' }>>({
+			type: 'mcq',
+			question: 'Q',
+			answer: 'A',
+			distractors: ['B', 'C', 'D']
+		});
+		expect(givenOf(mcq, 'B')).toEqual(['B']);
+		const tf = ex<Extract<Exercise, { type: 'true_false' }>>({
+			type: 'true_false',
+			statement: 'S',
+			answer: true
+		});
+		expect(givenOf(tf, false)).toEqual(['Faux']);
+		const cloze = ex<Extract<Exercise, { type: 'cloze' }>>({
+			type: 'cloze',
+			text: 'Nous [[mangeons]] et vous [[mangez]].'
+		});
+		expect(givenOf(cloze, ['mangons', ' mangez '])).toEqual([
+			'Nous **mangons** et vous **mangez**.'
+		]);
+		const ordering = ex<Extract<Exercise, { type: 'ordering' }>>({
+			type: 'ordering',
+			instruction: 'I',
+			items: ['a', 'b']
+		});
+		expect(givenOf(ordering, ['b', 'a'])).toEqual(['1. b', '2. a']);
+		const match = ex<Extract<Exercise, { type: 'match' }>>({
+			type: 'match',
+			pairs: [
+				{ left: 'x', right: '1' },
+				{ left: 'y', right: '2' }
+			]
+		});
+		expect(givenOf(match, ['2', '1'])).toEqual(['x → 2', 'y → 1']);
+		const categorize = ex<Extract<Exercise, { type: 'categorize' }>>({
+			type: 'categorize',
+			categories: ['P', 'I'],
+			items: [
+				{ text: '2', category: 'P' },
+				{ text: '3', category: 'I' }
+			]
+		});
+		expect(givenOf(categorize, ['I', 'I'])).toEqual(['**P** : ', '**I** : 2, 3']);
+	});
+
+	it('has nothing for self-assessed exercises', () => {
+		const pair = ex<Extract<Exercise, { type: 'pair' }>>({
+			type: 'pair',
+			front: 'F',
+			back: 'B',
+			direction: 'front_to_back'
+		});
+		expect(givenOf(pair, true)).toEqual([]);
+	});
+});
+
+describe('resultOf', () => {
+	const mcq = ex<Extract<Exercise, { type: 'mcq' }>>({
+		type: 'mcq',
+		question: 'Q ?',
+		answer: 'A',
+		distractors: ['B', 'C', 'D']
+	});
+
+	it('keeps nothing more for a right answer', () => {
+		expect(resultOf(mcq, true, ['A'])).toEqual({ exerciseId: 'x', correct: true });
+	});
+
+	it('keeps the question, the answer and the right answer for a wrong one', () => {
+		expect(resultOf(mcq, false, ['B'])).toEqual({
+			exerciseId: 'x',
+			correct: false,
+			miss: { prompt: 'Q ?', given: ['B'], solution: ['A'] }
+		});
+	});
+
+	it('keeps nothing for a self-assessed card', () => {
+		const paper = ex<Extract<Exercise, { type: 'paper' }>>({
+			type: 'paper',
+			instruction: 'I',
+			answer: 'R'
+		});
+		expect(resultOf(paper, false, [])).toEqual({ exerciseId: 'x', correct: false });
 	});
 });
