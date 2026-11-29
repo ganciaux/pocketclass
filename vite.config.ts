@@ -1,9 +1,19 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-static';
 import { withPwa } from '@vite-pwa/sveltekit';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+	resolve: {
+		alias: [
+			{
+				// Libraries Mermaid only needs for diagrams we never ask for (see diagramStub.ts).
+				find: /^(elkjs\/lib\/elk\.bundled\.js|cytoscape|cytoscape-cose-bilkent|cytoscape-fcose)$/,
+				replacement: fileURLToPath(new URL('./src/lib/render/diagramStub.ts', import.meta.url))
+			}
+		]
+	},
 	build: {
 		rolldownOptions: {
 			output: {
@@ -14,7 +24,9 @@ export default defineConfig({
 						{ name: 'firebase', test: /node_modules[\\/](@firebase|firebase)[\\/]/ },
 						{
 							name: 'markdown',
-							test: /node_modules[\\/](katex|marked|dompurify|highlight\.js)[\\/]/
+							// Not Mermaid's own copies of katex / marked: they stay with the diagrams,
+							// loaded only by a page that shows one.
+							test: /^(?!.*mermaid).*node_modules[\\/](katex|marked|dompurify|highlight\.js)[\\/]/
 						}
 					]
 				}

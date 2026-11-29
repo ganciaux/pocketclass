@@ -54,9 +54,9 @@ describe('renderInline', () => {
 	});
 });
 
-describe('code', () => {
-	const fence = (lang: string, code: string) => '```' + lang + '\n' + code + '\n```';
+const fence = (lang: string, code: string) => '```' + lang + '\n' + code + '\n```';
 
+describe('code', () => {
 	it('colours a fenced block of a known language', () => {
 		const dom = toDom(renderMarkdown(fence('ts', 'const total: number = 1;')));
 		expect(dom.querySelector('pre > code.hljs.language-ts')).not.toBeNull();
@@ -101,5 +101,31 @@ describe('code', () => {
 	it('renders a statement with a snippet as blocks, one without as a line', () => {
 		expect(renderStatement('Que fait ce code ?\n\n' + fence('js', 'f()'))).toContain('<pre>');
 		expect(renderStatement('Un **mot**')).toBe(renderInline('Un **mot**'));
+	});
+});
+
+describe('diagrams', () => {
+	const uml = 'classDiagram\n  Animal <|-- Chien\n  Animal : +crier() void';
+
+	it('marks a mermaid block to be drawn, its source kept as plain text', () => {
+		const dom = toDom(renderMarkdown('Avant\n\n' + fence('mermaid', uml)));
+		const block = dom.querySelector('[data-diagram]');
+		expect(block).not.toBeNull();
+		expect(block?.querySelector('code')?.textContent).toBe(uml);
+		expect(block?.querySelector('.hljs')).toBeNull();
+	});
+
+	it('never lets a diagram source inject HTML', () => {
+		const dom = toDom(
+			renderMarkdown(fence('mermaid', 'flowchart LR\n  A["<img src=x onerror=alert(1)>"]'))
+		);
+		expect(dom.querySelector('img')).toBeNull();
+		expect(dom.querySelector('[data-diagram] code')?.textContent).toContain('<img');
+	});
+
+	it('draws a diagram in a statement or an explanation too', () => {
+		expect(renderStatement('Quelle relation ?\n\n' + fence('mermaid', uml))).toContain(
+			'data-diagram'
+		);
 	});
 });

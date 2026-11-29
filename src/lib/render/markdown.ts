@@ -23,7 +23,9 @@ import { marked } from 'marked';
  * Math is cut out before Markdown (marked would mangle `_`, `*` and `\`), replaced by
  * alphanumeric placeholders, then rendered by KaTeX and put back. Code (fenced blocks and
  * `inline`) is set aside first: a `$HOME` or `$total` in a snippet is not a formula.
- * Fenced blocks are coloured by highlight.js (a few languages, no auto-detection).
+ * Fenced blocks are coloured by highlight.js (a few languages, no auto-detection). A ```mermaid
+ * block is a diagram: its source stays escaped text in a `[data-diagram]` block, drawn later in
+ * the browser by `render/diagrams.ts` (shown as code until then, or if it cannot be drawn).
  */
 for (const [name, language] of Object.entries({
 	bash,
@@ -49,6 +51,9 @@ marked.use({
 	renderer: {
 		code({ text, lang }) {
 			const language = (lang ?? '').trim().split(/\s+/)[0].toLowerCase();
+			if (language === 'mermaid') {
+				return `<div class="diagram" data-diagram><pre><code>${escapeHtml(text)}</code></pre></div>\n`;
+			}
 			const known = hljs.getLanguage(language) !== undefined;
 			const body = known ? hljs.highlight(text, { language }).value : escapeHtml(text);
 			return `<pre><code class="hljs${known ? ` language-${language}` : ''}">${body}</code></pre>\n`;

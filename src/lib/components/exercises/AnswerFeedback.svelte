@@ -2,7 +2,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { UI_ICONS } from '#lib/binder/icons.ts';
 	import { fr } from '#lib/i18n/fr.ts';
-	import { renderInline } from '#lib/render/markdown.ts';
+	import { renderInline, renderStatement } from '#lib/render/markdown.ts';
 
 	/**
 	 * After an answer: right or wrong, the right answer when it was wrong, and the explanation.
@@ -58,12 +58,13 @@
 			{@render lines(fr.practice.expected, solution)}
 		{/if}
 		{#if explanation}
-			<p class="flex gap-2">
-				<Icon paths={UI_ICONS.lightbulb} class="mt-0.5 size-4" />
-				<span>
-					<span class="sr-only">{fr.practice.why} :</span>{@html renderInline(explanation)}
-				</span>
-			</p>
+			<!-- A div: an explanation may hold a block (code, diagram), which a <p> cannot. -->
+			<div class="flex w-full gap-2">
+				<Icon paths={UI_ICONS.lightbulb} class="mt-0.5 size-4 shrink-0" />
+				<div class={['min-w-0 flex-1', explanation.includes('```') && 'prose']}>
+					<span class="sr-only">{fr.practice.why} :</span>{@html renderStatement(explanation)}
+				</div>
+			</div>
 		{/if}
 	</div>
 {/if}

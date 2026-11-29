@@ -13,6 +13,7 @@
 	import WriteErrorToast from '#lib/components/WriteErrorToast.svelte';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { connectivity } from '#lib/online.svelte.ts';
+	import { watchDiagrams } from '#lib/render/diagrams.ts';
 	import { appUpdate } from '#lib/update.svelte.ts';
 	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -23,6 +24,8 @@
 	session.start();
 	// Service worker (app shell cache); new versions are offered by <UpdateToast>.
 	appUpdate.start();
+	// Diagrams (```mermaid in sheet content), wherever the page shows them.
+	$effect(() => watchDiagrams());
 
 	// Page transitions (animation in app.css). Skipped where the API is missing, and within a
 	// page (query or hash changes).

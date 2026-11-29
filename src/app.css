@@ -219,6 +219,31 @@ header.navbar {
 			font-family: var(--font-mono);
 		}
 
+		/* A diagram (```mermaid, render/diagrams.ts): natural size, centred, scrolls sideways when
+		   wider than the column; until drawn (or if it cannot be) it is shown as its code. */
+		& .diagram {
+			margin: 0.5rem 0 0.75rem;
+			overflow-x: auto;
+		}
+
+		& .diagram[data-diagram='drawn'] {
+			display: flex;
+			justify-content: safe center;
+			padding: 0.5rem 0;
+		}
+
+		& .diagram svg {
+			flex: none;
+			max-width: none;
+			height: auto;
+		}
+
+		& .diagram-error {
+			margin: 0;
+			font-size: 0.875rem;
+			color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+		}
+
 		& :not(pre) > code {
 			padding: 0.1em 0.35em;
 			border-radius: 0.3em;

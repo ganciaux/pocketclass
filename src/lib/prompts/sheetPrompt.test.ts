@@ -203,6 +203,15 @@ describe('prompts', () => {
 			expect(prompt).toContain('"categorize" : "instruction" (facultatif)');
 		});
 
+		it('asks for Mermaid diagrams (UML), only for adults', () => {
+			const prompt = sheetPrompt(training);
+			expect(prompt).toContain('Diagrammes : un bloc ```mermaid');
+			for (const kind of ['classDiagram', 'sequenceDiagram', 'stateDiagram-v2', 'flowchart'])
+				expect(prompt).toContain(kind);
+			expect(prompt).toContain('jamais dans les choix');
+			expect(sheetPrompt(ctx)).not.toContain('mermaid');
+		});
+
 		it('asks fewer revision cards', () => {
 			expect(sheetPrompt(training)).toContain('"flashcards" : 5 à 8 cartes');
 			expect(sheetPrompt(training)).not.toContain('8 à 15 cartes');

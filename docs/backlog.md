@@ -99,6 +99,10 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
   progressifs, uniquement sur ce que la fiche explique, avec une explication de 2 ou 3
   phrases, 4 à 6 vrai / faux, 5 à 8 cartes ; un cours devient un parcours (des bases vers
   l'avancé, `prerequisites` rempli). Les niveaux scolaires ne changent pas.
+- **Diagrammes UML (2026-11-29)** : l'IA écrit un bloc ```mermaid (classes, séquence, états,
+  activité ; cas d'utilisation en flowchart) dans une partie, un exemple, un énoncé ou une
+  explication ; l'app le dessine (Mermaid, hors ligne, chargé à la première fiche qui en a un).
+  Un schéma invalide reste affiché en texte avec un message.
 - **Ce que l'enfant a répondu (2026-11-29)** : « Ta réponse » dans la correction du contrôle
   et du contrôle général ; chaque activité garde ses réponses fausses (question, réponse,
   bonne réponse), à ouvrir sous sa ligne dans l'historique (enfant et parent), pour les
@@ -134,6 +138,9 @@ révision, historique d'activité, fiches plus courtes avec vue « Résumé », 
 - Formation : régénérer une fiche ou un cours avec le nouveau prompt (les fiches déjà
   importées gardent l'ancien contenu ; même id = mise à jour à la même place) et juger la
   longueur sur téléphone.
+- Diagrammes : importer une fiche POO / UML générée avec le nouveau prompt, vérifier sur
+  téléphone (clair et sombre, hors ligne après une première ouverture), et la taille du
+  téléchargement de la mise à jour (+3 Mo, une fois).
 - « Remettre à zéro » (mode test) efface aussi les données de « Mon espace » du parent (même
   profil) : le message le dit. Séparer les deux demanderait de marquer les données de test.
 - Réimport : coller un chapitre exporté (puis retouché) dans la page de **ce** chapitre ;
@@ -200,7 +207,7 @@ existe déjà ou signale ce qu'il faudra trancher.
 
 | Idée | À savoir |
 | --- | --- |
-| Schémas et diagrammes (boîtes et flèches) dessinés par l'app. | Même principe que les figures de géométrie : l'IA décrit, l'app dessine (pas de SVG étranger). En attendant, un schéma ASCII dans un bloc de code. |
+| Agrandir un diagramme au doigt (plein écran, zoom). | Aujourd'hui taille naturelle et défilement horizontal dans son bloc. |
 | Formation : masquer le Défi 60 s et les Cartes, ouvrir la fiche en « Détails ». | Outils faits pour réviser ; écartés de la première passe (« prompt seulement », 2026-11-29). |
 | Formation : afficher les prérequis (« À lire avant »). | `prerequisites` est stocké depuis le début mais jamais affiché ; le prompt Formation le remplit maintenant. |
 | Questions où l'on exécute du code. | Hors du périmètre de la première version (couleurs seulement) ; demande un bac à sable sûr dans le navigateur. |

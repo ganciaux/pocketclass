@@ -8,7 +8,7 @@ Le contenu vient d'une IA externe : dans « Gérer le classeur », l'app prépar
 (matière, niveau, chapitre), le parent le colle dans l'IA et colle le JSON obtenu
 (`pocketclass/sheet@1` pour une fiche, `pocketclass/chapter@1` pour un chapitre complet).
 Un niveau « Formation » sert aux matières des adultes (sécurité, design patterns…) : blocs de
-code colorés (highlight.js), liens et petits PDF (500 Ko) « pour aller plus loin », vue
+code colorés (highlight.js), diagrammes UML dessinés par Mermaid, liens et petits PDF (500 Ko) « pour aller plus loin », vue
 « Mon espace » du parent.
 
 ## Prérequis

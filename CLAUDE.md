@@ -36,7 +36,8 @@ ids already used), the parent pastes it into any AI, gets JSON back, pastes it i
   `src/env.ts` (`defineEnvVars`) and imported from `$app/env/public`.
 - PWA: `@vite-pwa/sveltekit`. Firebase JS SDK 13 (modular): Firestore with persistent multi-tab
   cache, Auth (Google), Hosting. Zod 4 for every JSON format (`z.infer` types, `z.toJSONSchema`).
-  KaTeX + marked + DOMPurify for sheets (**always sanitise before `{@html}`**). Vitest.
+  KaTeX + marked + DOMPurify for sheets (**always sanitise before `{@html}`**); Mermaid (pinned,
+  lazy-loaded) for ```mermaid diagrams (`render/diagrams.ts`). Vitest.
 - **Tailwind 4 + daisyUI 5** (`@tailwindcss/vite`), mobile first. Two daisyUI themes from the logo in
   `src/app.css`: `pocketclass-light` (paper) and `pocketclass-dark` (slate, follows the phone).
   Fonts bundled with `@fontsource` (offline), **two only** (2026-11-26): Permanent Marker
@@ -865,6 +866,27 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   questions), 5–8 cards; `prerequisites` = ids of the sheets to read before; a course chapter is
   a path from the basics up (`TRAINING_PATH`). Not done (app side): hiding the challenge and the
   cards, opening in « Détails », showing the prerequisites.
+
+- 2026-11-29 — **Diagrams with Mermaid** (user's choices: needed for OOP / UML training; Mermaid
+  rather than an app-drawn format, offline, anywhere in the content). `mermaid` **12.3.0 pinned**
+  (`--save-exact`: it renders AI text; 12.4.0 was 2 days old). No format change: the AI writes a
+  ```mermaid fence; `renderMarkdown` turns it into `<div class="diagram" data-diagram>` holding the
+  escaped source (shown as code until drawn, or when it cannot be). `render/diagrams.ts`
+  `watchDiagrams()` (root layout, one `MutationObserver` on the body) draws every pending block
+  wherever {@html} put it (sheet, exercise, correction, import preview), loading Mermaid on first
+  use: `securityLevel: 'strict'`, `htmlLabels: false` (labels are SVG text: with HTML labels an
+  `<img>` in a label was built in the page and fetched while measuring), `suppressErrorRendering`,
+  natural size (`useMaxWidth: false`, the block scrolls sideways), theme `neutral` / `dark` from
+  the page at draw time (not redrawn on a theme switch), output sanitised again by DOMPurify (SVG
+  profile + `<style>`). A failed diagram keeps its code with « Ce schéma ne peut pas être
+  dessiné ». Explanations now render with `renderStatement` (a block may sit there). The
+  `markdown` chunk excludes Mermaid's own katex / marked copies (`vite.config.ts`). Prompt
+  (Formation only): `classDiagram`, `sequenceDiagram`, `stateDiagram-v2`, `flowchart` (use cases
+  drawn as a flowchart: Mermaid's `usecase-beta` syntax is undocumented and unstable), ≤ 12
+  elements, plain-text labels, never in choices / answers. Size: `layout: 'dagre'` (Mermaid 12
+  defaults to ELK) and `elkjs` / `cytoscape*` aliased to `render/diagramStub.ts` (throws: a
+  diagram needing them shows its code): the precache grows from ~3.0 MB to ~6.0 MB instead of
+  ~8.0 MB.
 
 ## Firestore model
 
