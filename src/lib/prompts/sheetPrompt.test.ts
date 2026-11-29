@@ -167,6 +167,61 @@ describe('prompts', () => {
 			expect(sheetPrompt(ctx)).not.toContain('"resources"');
 		});
 
+		it('teaches a notion to discover, not a reminder of a lesson seen in class', () => {
+			const prompt = sheetPrompt(training);
+			expect(prompt).toContain('Tu prépares une fiche de cours');
+			expect(prompt).toContain('un cours pour découvrir la notion, pas des rappels');
+			expect(prompt).toContain('10 à 15 minutes');
+			expect(prompt).toContain('10 à 30 lignes');
+			expect(prompt).toContain("N'utilise jamais une notion avant de l'avoir expliquée");
+			expect(prompt).toContain('résolus étape par étape');
+			expect(prompt).not.toContain('pas un cours');
+			expect(prompt).not.toContain('fiche de révision');
+			// The sheet shape too: its text is a lesson, not a reminder.
+			expect(prompt).toContain('"text": "<explication en Markdown');
+			expect(prompt).not.toContain('<rappel');
+			expect(sheetPrompt(ctx)).toContain('"text": "<rappel en Markdown');
+		});
+
+		it('rewords the pupil without breaking French', () => {
+			const prompt = sheetPrompt(training);
+			expect(prompt).toContain("ceux que l'apprenant taperait");
+			expect(prompt).not.toContain("qu'l'");
+		});
+
+		it('asks fewer exercises, harder step by step, only on what the sheet explains', () => {
+			const prompt = sheetPrompt(training);
+			expect(prompt).toContain(
+				'2 à 3 exercices d\'entraînement ("usage": "practice") par point-clé'
+			);
+			expect(prompt).toContain('par difficulté croissante');
+			expect(prompt).toContain('uniquement sur ce que la fiche explique');
+			expect(prompt).toContain('4 à 6 "true_false"');
+			expect(prompt).toContain('"explanation" de 2 ou 3 phrases');
+			expect(prompt).not.toContain('8 à 10 "true_false"');
+			// The exercise types are still listed.
+			expect(prompt).toContain('"categorize" : "instruction" (facultatif)');
+		});
+
+		it('asks fewer revision cards', () => {
+			expect(sheetPrompt(training)).toContain('"flashcards" : 5 à 8 cartes');
+			expect(sheetPrompt(training)).not.toContain('8 à 15 cartes');
+		});
+
+		it('asks the sheets to read before, by id', () => {
+			expect(sheetPrompt(training)).toContain('"prerequisites" : les identifiants des fiches');
+			expect(sheetPrompt(ctx)).not.toContain('"prerequisites" : les identifiants');
+		});
+
+		it('builds each chapter of a course as a path, from the basics up', () => {
+			const prompt = coursePrompt({ ...course, subject: 'Sécurité', grade: 'Formation' });
+			expect(prompt).toContain('Tu prépares des fiches de cours');
+			expect(prompt).toContain('des bases vers les notions avancées');
+			expect(prompt).toContain("dans l'ordre où l'apprenant doit les découvrir");
+			expect(prompt).not.toContain('fiche de révision');
+			expect(prompt).not.toContain('fiches de révision');
+		});
+
 		it('offers no maths generator', () => {
 			expect(sheetPrompt(training)).not.toContain('Exercices générés');
 		});

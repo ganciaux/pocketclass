@@ -93,6 +93,12 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
   et erreurs), prompts « apprenant adulte », blocs de code colorés (highlight.js) et extraits
   de code dans les énoncés, « Pour aller plus loin » : liens https écrits par l'IA et petits
   PDF (500 Ko) ajoutés par le parent.
+- **Formation : découvrir, pas réviser (2026-11-29)** : pour ce niveau, le prompt demande un
+  vrai cours (fiche de 10 à 15 min, parties de 10 à 30 lignes : problème, idée et pourquoi,
+  exemple pas à pas, cas concret), des exercices moins nombreux (2 à 3 par point-clé) et
+  progressifs, uniquement sur ce que la fiche explique, avec une explication de 2 ou 3
+  phrases, 4 à 6 vrai / faux, 5 à 8 cartes ; un cours devient un parcours (des bases vers
+  l'avancé, `prerequisites` rempli). Les niveaux scolaires ne changent pas.
 - **Ce que l'enfant a répondu (2026-11-29)** : « Ta réponse » dans la correction du contrôle
   et du contrôle général ; chaque activité garde ses réponses fausses (question, réponse,
   bonne réponse), à ouvrir sous sa ligne dans l'historique (enfant et parent), pour les
@@ -125,6 +131,9 @@ révision, historique d'activité, fiches plus courtes avec vue « Résumé », 
 - Matières « Formation » : « Mon espace » sur un téléphone, ajouter puis supprimer un PDF sur
   une fiche, vérifier les liens proposés par l'IA. **Les règles Firestore ont changé**
   (`resourceFiles`) : `npm run prod`, pas `deploy:app` seul.
+- Formation : régénérer une fiche ou un cours avec le nouveau prompt (les fiches déjà
+  importées gardent l'ancien contenu ; même id = mise à jour à la même place) et juger la
+  longueur sur téléphone.
 - « Remettre à zéro » (mode test) efface aussi les données de « Mon espace » du parent (même
   profil) : le message le dit. Séparer les deux demanderait de marquer les données de test.
 - Réimport : coller un chapitre exporté (puis retouché) dans la page de **ce** chapitre ;
@@ -192,6 +201,8 @@ existe déjà ou signale ce qu'il faudra trancher.
 | Idée | À savoir |
 | --- | --- |
 | Schémas et diagrammes (boîtes et flèches) dessinés par l'app. | Même principe que les figures de géométrie : l'IA décrit, l'app dessine (pas de SVG étranger). En attendant, un schéma ASCII dans un bloc de code. |
+| Formation : masquer le Défi 60 s et les Cartes, ouvrir la fiche en « Détails ». | Outils faits pour réviser ; écartés de la première passe (« prompt seulement », 2026-11-29). |
+| Formation : afficher les prérequis (« À lire avant »). | `prerequisites` est stocké depuis le début mais jamais affiché ; le prompt Formation le remplit maintenant. |
 | Questions où l'on exécute du code. | Hors du périmètre de la première version (couleurs seulement) ; demande un bac à sable sûr dans le navigateur. |
 
 ### Remarques et photos

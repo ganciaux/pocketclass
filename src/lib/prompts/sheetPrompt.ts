@@ -41,7 +41,8 @@ export function idPrefix(subject: string, grade: string): string {
 	return `${slug(subject).split('-')[0]}-${slug(grade)}-`;
 }
 
-const SHEET_SHAPE = `{
+/** The shape of one sheet; its text is a reminder (school) or a lesson to discover (« Formation »). */
+const sheetShape = (grade: string) => `{
   "id": "<identifiant unique>",
   "title": "<titre de la fiche>",
   "tags": ["<mot-clé>", "…"],
@@ -52,7 +53,7 @@ const SHEET_SHAPE = `{
   "sheet": {
     "sections": [{
       "title": "…",
-      "text": "<rappel en Markdown, formules KaTeX entre $…$ ou $$…$$>",
+      "text": "<${isTraining(grade) ? 'explication' : 'rappel'} en Markdown, formules KaTeX entre $…$ ou $$…$$>",
       "summary": ["<règle ou méthode en une ligne>", "…"],
       "examples": [{ "statement": "…", "solution": "…" }],
       "keyPoints": ["kp-…"]
@@ -68,16 +69,27 @@ const SHEET_SHAPE = `{
   "assessment": { "type": "test", "draw": { "perKeyPoint": 2 } }
 }`;
 
-const RULES = `Règles :
+/** School grades: the pupil saw the lesson in class, the sheet reminds it before the exercises. */
+const SCHOOL_SECTIONS = `- Les parties ("sections") sont des rappels avant les exercices, pas un cours : dans "text", 3 à 6 lignes avec les règles, la méthode et les points importants (une courte liste à puces si ça aide), sans introduction ni répétition ; assez complet pour réviser seul. "summary" : 2 à 4 puces très courtes (une ligne chacune) qui condensent la partie.`;
+
+/** « Formation »: the learner discovers the notion, the sheet teaches it. */
+const TRAINING_SECTIONS = `- Les parties ("sections") forment un cours pour découvrir la notion, pas des rappels : l'apprenant ne la connaît pas encore. La fiche se lit en 10 à 15 minutes : 3 à 6 parties, chacune de 10 à 30 lignes dans "text". Chaque partie part du problème que l'idée résout, explique l'idée et pourquoi elle marche, la montre sur un exemple pas à pas, puis sur un cas concret avec ses compromis et ses pièges. La première partie situe la fiche : ce que l'apprenant sait déjà (les fiches précédentes) et ce qu'il saura faire à la fin. N'utilise jamais une notion avant de l'avoir expliquée. Les exemples ("examples") sont résolus étape par étape : "solution" explique le raisonnement, pas seulement le résultat. "summary" : 2 à 4 puces très courtes (une ligne chacune) qui condensent la partie, pour la réviser plus tard.`;
+
+const SCHOOL_EXERCISES = `- Exercices ("exercises") : environ 4 exercices d'entraînement ("usage": "practice") par point-clé, de types variés, et au moins 2 de contrôle ("usage": "assessment") par point-clé, "difficulty" de 1 à 3. Ajoute aussi 8 à 10 "true_false" en "practice" (affirmations courtes, vraies ou fausses, pour un défi de rapidité). Chaque exercice a une "explanation" : une phrase qui explique la bonne réponse, affichée après la réponse de l'élève. `;
+
+const TRAINING_EXERCISES = `- Exercices ("exercises") : 2 à 3 exercices d'entraînement ("usage": "practice") par point-clé, de types variés, rangés par difficulté croissante ("difficulty" 1, puis 2, puis 3), et au moins 2 de contrôle ("usage": "assessment") par point-clé. Ils portent uniquement sur ce que la fiche explique, jamais sur un détail absent des parties. Surtout des mises en situation (lire un extrait de code, choisir une solution dans un cas donné, repérer l'erreur) plutôt que de la mémoire. Ajoute aussi 4 à 6 "true_false" en "practice" (affirmations courtes, pour un défi de rapidité). Chaque exercice a une "explanation" de 2 ou 3 phrases : pourquoi la bonne réponse est juste, et pourquoi l'erreur la plus tentante est fausse ; elle s'affiche après la réponse. `;
+
+/** The rules shared by every grade; sections, exercises and cards depend on who learns. */
+const baseRules = (training: boolean) => `Règles :
 - Réponds uniquement avec le JSON, sans texte autour. Les clés JSON restent en anglais, le contenu est en français, adapté au niveau.
 - Identifiants : minuscules, chiffres, « - » ou « _ » (ex. "kp-simplify", "add-1").
 - "tags" : 3 à 8 mots-clés en français, en minuscules, ceux qu'un élève taperait pour retrouver la fiche (notions, vocabulaire, méthodes), sans répéter le nom de la matière.
-- Les parties ("sections") sont des rappels avant les exercices, pas un cours : dans "text", 3 à 6 lignes avec les règles, la méthode et les points importants (une courte liste à puces si ça aide), sans introduction ni répétition ; assez complet pour réviser seul. "summary" : 2 à 4 puces très courtes (une ligne chacune) qui condensent la partie.
+${training ? TRAINING_SECTIONS : SCHOOL_SECTIONS}
 - "mindMap" : la carte mentale de la fiche, une branche par point-clé avec 1 à 4 feuilles très courtes (${MAP_LEAF_LENGTH} caractères au plus : un mot, une formule $…$, un exemple ou un piège), à relire d'un coup d'œil ; pas de phrase complète.
-- "flashcards" : 8 à 15 cartes de révision. Recto ("front") : une question courte (une règle, une définition, un vrai ou faux). Verso ("back") : la réponse en une ou deux phrases ; "example" (facultatif) : un exemple tiré du cours. "tag" : "definition", "rule", "method", "true_false" ou "pitfall". Limites strictes (en caractères, formules $…$ comprises) : "front" ${FLASHCARD_LIMITS.front} au plus, "back" ${FLASHCARD_LIMITS.back}, "example" ${FLASHCARD_LIMITS.example} ; 20 cartes au maximum. Inclus 2 ou 3 cartes "pitfall" sur les erreurs fréquentes. Une carte = une seule idée. Vérifie l'exactitude de chaque réponse avant de l'écrire.
+- "flashcards" : ${training ? '5 à 8' : '8 à 15'} cartes de révision. Recto ("front") : une question courte (une règle, une définition, un vrai ou faux). Verso ("back") : la réponse en une ou deux phrases ; "example" (facultatif) : un exemple tiré du cours. "tag" : "definition", "rule", "method", "true_false" ou "pitfall". Limites strictes (en caractères, formules $…$ comprises) : "front" ${FLASHCARD_LIMITS.front} au plus, "back" ${FLASHCARD_LIMITS.back}, "example" ${FLASHCARD_LIMITS.example} ; 20 cartes au maximum. Inclus 2 ou 3 cartes "pitfall" sur les erreurs fréquentes. Une carte = une seule idée. Vérifie l'exactitude de chaque réponse avant de l'écrire.
 - "figures" (facultatif, pour la géométrie) : l'application dessine elle-même les figures que tu décris ; n'écris jamais de SVG ni d'image. Une figure : { "id": "fig-…", "points": { "A": [0, 0], "B": [4, 0], "C": [0, 3] }, "segments": ["AB", "BC", "CA"], "rightAngles": ["BAC"], "labels": [{ "on": "AB", "text": "4 cm" }], "caption": "<légende courte, facultative>" }. Noms des points : une majuscule, éventuellement suivie d'un chiffre ou de « ' ». Coordonnées entre -20 et 20, proportionnées aux longueurs de l'énoncé (1 unité = 1 cm). "segments" : deux noms collés (« AB ») ; "rightAngles" : trois noms, le sommet au milieu (« BAC » = angle droit en A), et les coordonnées doivent vraiment former cet angle droit ; "labels" : une longueur ou une mesure écrite près d'un segment. Pour l'instant : points, segments, angles droits et longueurs seulement (pas de cercle ni d'arc). Une partie, un exemple ou un exercice affiche une figure avec "figure": "fig-…". Ajoute une figure dès qu'un énoncé de géométrie parle d'une figure (triangle, rectangle, configuration de Thalès…), et seulement dans ce cas.
 - 3 à 6 points-clés ("keyPoints", 8 au maximum). Chaque section, chaque exercice et chaque critère de "rubric" renvoie à un point-clé existant.
-- Exercices ("exercises") : environ 4 exercices d'entraînement ("usage": "practice") par point-clé, de types variés, et au moins 2 de contrôle ("usage": "assessment") par point-clé, "difficulty" de 1 à 3. Ajoute aussi 8 à 10 "true_false" en "practice" (affirmations courtes, vraies ou fausses, pour un défi de rapidité). Chaque exercice a une "explanation" : une phrase qui explique la bonne réponse, affichée après la réponse de l'élève. Types possibles :
+${training ? TRAINING_EXERCISES : SCHOOL_EXERCISES}Types possibles :
   - "mcq" : "question", "answer", "distractors" (exactement 3 mauvaises réponses, toutes différentes entre elles et différentes de "answer") ;
   - "calculation" : "statement", "answer" (un nombre ou une fraction "a/b" seulement, sans unité ni texte), "requireIrreducible" (facultatif). Le calcul à faire est la dernière formule $…$ de l'énoncé ;
   - "cloze" : "text" avec les réponses entre [[ ]], ex. "Nous [[mangeons]]." ;
@@ -125,18 +137,29 @@ const TRAINING_RULES = `
 - Niveau professionnel : l'apprenant est un développeur confirmé qui veut maîtriser une notion technique. Reste précis et exact, sans simplification scolaire ni ton de professeur ; vocabulaire technique en usage dans le métier (garde les termes anglais courants, avec leur traduction si besoin). Privilégie les cas concrets, les compromis, les pièges de la pratique et les erreurs classiques plutôt que les définitions seules.
 - Code : de courts extraits (15 lignes au plus) dans des blocs Markdown balisés par leur langage (bash, csharp, dockerfile, go, java, javascript, json, python, sql, typescript, xml ou yaml ; xml pour le HTML), à mettre dans "text", dans "solution" d'un exemple et dans l'énoncé d'un exercice (« que fait ce code ? », « où est la faille ? », « quel pattern reconnais-tu ? »). Dans le JSON, les retours à la ligne s'écrivent \\n et les guillemets \\". Un bloc est réservé à l'énoncé ou à la solution : les choix d'un "mcq", les "answer", les "distractors" et les "items" restent courts, avec au plus du code en ligne entre accents graves. Un « $ » dans du code reste du code, jamais une formule.
 - "resources" (facultatif, 0 à ${MAX_RESOURCES}) : des liens pour aller plus loin, [{ "title": "<nom de la ressource>", "url": "https://…" }], "title" ${RESOURCE_TITLE_MAX} caractères au plus, "url" en https uniquement. Ne cite que des références stables et connues (documentation officielle, RFC, OWASP, livres ou articles de référence) dont tu connais l'adresse exacte avec certitude. N'invente jamais d'URL : en cas de doute, omets le lien ou donne seulement le nom de la ressource dans "warnings". L'utilisateur vérifiera chaque lien.
-- Les exercices posent des questions de décision (« quel choix dans ce cas ? », « où est la faille ? ») autant que de mémoire. N'invente rien : si tu n'es pas sûr d'un fait, de la version d'un outil ou d'une norme, dis-le dans "warnings".`;
+- "prerequisites" : les identifiants des fiches à lire avant celle-ci (parmi les fiches déjà présentes ou celles de ce JSON), [] s'il n'y en a pas.
+- N'invente rien : si tu n'es pas sûr d'un fait, de la version d'un outil ou d'une norme, dis-le dans "warnings".`;
+
+/** What the prompt makes: a sheet to revise a lesson seen in class, or a lesson to discover. */
+function sheetKind(grade: string, plural: boolean): string {
+	const kind = isTraining(grade) ? 'cours' : 'révision';
+	return plural ? `des fiches de ${kind}` : `une fiche de ${kind}`;
+}
+
+/** A course to discover: each chapter is a path, every sheet builds on the ones before. */
+const TRAINING_PATH = `
+- Chaque chapitre est un parcours : ses fiches vont des bases vers les notions avancées, et chacune s'appuie sur les précédentes, qu'elle cite dans "prerequisites".`;
 
 /** Pupil wording becomes neutral for an adult learner (the JSON format does not change). */
 const forAdult = (text: string) =>
 	text
-		.replaceAll('un élève taperait', "l'apprenant taperait")
+		.replaceAll("qu'un élève taperait", "que l'apprenant taperait")
 		.replaceAll("l'élève", "l'apprenant")
 		.replaceAll('un titre du cahier', 'un titre du document')
 		.replaceAll('joins les photos du cours', 'joins le document');
 
 const rules = (grade: string) =>
-	RULES + (isTraining(grade) ? TRAINING_RULES : '') + generatorRules(grade);
+	baseRules(isTraining(grade)) + (isTraining(grade) ? TRAINING_RULES : '') + generatorRules(grade);
 
 /** The finished prompt, worded for its reader. */
 const adapt = (grade: string, prompt: string) => (isTraining(grade) ? forAdult(prompt) : prompt);
@@ -164,7 +187,7 @@ export function sheetPrompt(ctx: PromptContext): string {
 	const prefix = idPrefix(ctx.subject, ctx.grade);
 	return adapt(
 		ctx.grade,
-		`Tu prépares une fiche de révision pour ${learner(ctx.grade)}, au format JSON "${SHEET_FORMAT}".
+		`Tu prépares ${sheetKind(ctx.grade, false)} pour ${learner(ctx.grade)}, au format JSON "${SHEET_FORMAT}".
 
 ${context(ctx)}
 Sujet de la fiche : ${request(ctx, '<précise ici la notion à réviser>')}.
@@ -172,7 +195,7 @@ Sujet de la fiche : ${request(ctx, '<précise ici la notion à réviser>')}.
 Format attendu (un seul objet JSON) :
 { "format": "${SHEET_FORMAT}", ...une fiche }
 où une fiche a cette forme :
-${SHEET_SHAPE}
+${sheetShape(ctx.grade)}
 
 ${rules(ctx.grade)}
 - L'identifiant de la fiche commence par "${prefix}" (ex. "${prefix}fractions").`
@@ -218,7 +241,7 @@ export function coursePrompt(ctx: CourseContext): string {
 	const prefix = idPrefix(ctx.subject, ctx.grade);
 	return adapt(
 		ctx.grade,
-		`Tu prépares des fiches de révision pour ${learner(ctx.grade)}, à partir ${courseSource(ctx.grade)}, au format JSON "${CHAPTERS_FORMAT}".
+		`Tu prépares ${sheetKind(ctx.grade, true)} pour ${learner(ctx.grade)}, à partir ${courseSource(ctx.grade)}, au format JSON "${CHAPTERS_FORMAT}".
 
 ${courseContext(ctx)}
 Contenu du cours : ${request(ctx, '<précise ici les thèmes et notions, ou joins les photos du cours>')}.
@@ -226,12 +249,12 @@ Contenu du cours : ${request(ctx, '<précise ici les thèmes et notions, ou join
 Format attendu (un seul objet JSON) :
 { "format": "${CHAPTERS_FORMAT}", "chapters": [ { "title": "<titre du chapitre>", "group": "<partie, facultatif>", "sheets": [ ...des fiches ] } ] }
 où chaque fiche a cette forme :
-${SHEET_SHAPE}
+${sheetShape(ctx.grade)}
 
 Découpage en chapitres :
 - Un chapitre = un grand thème du cours (souvent un titre du cahier : un thème, une « unit », une leçon), avec ses propres fiches. Ne mets jamais plusieurs thèmes dans un même chapitre « fourre-tout », et n'écris jamais un titre comme « Thème 1 + Thème 2 ».
 - Évite les chapitres trop maigres : au moins ${MIN_SHEETS_PER_CHAPTER} fiches par chapitre. Un petit thème qui ne donnerait qu'une fiche rejoint le chapitre du thème le plus proche. Si tout le cours ne forme qu'un thème, fais un seul chapitre.
-- ${MAX_CHAPTERS} chapitres au plus, dans l'ordre du cours ; dans chaque chapitre, une fiche par notion, dans l'ordre où l'élève doit les réviser.
+- ${MAX_CHAPTERS} chapitres au plus, dans l'ordre du cours ; dans chaque chapitre, une fiche par notion, dans l'ordre où l'élève doit les ${isTraining(ctx.grade) ? 'découvrir' : 'réviser'}.${isTraining(ctx.grade) ? TRAINING_PATH : ''}
 - "title" : court et parlant, il dit de quoi parle le chapitre (ex. « Le prétérit », pas « Thème 2 »). "group" (facultatif) : la partie qui regroupe des chapitres voisins (ex. « Grammaire », « Vocabulaire ») ; reprends une partie existante quand elle convient.
 
 ${rules(ctx.grade)}

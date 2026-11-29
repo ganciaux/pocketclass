@@ -853,6 +853,19 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   the misses of a run under its row (« Voir n erreurs », outside the sheet link), for the child and
   the parent. Only runs made after this change have them.
 
+- 2026-11-29 — **« Formation » teaches, it does not remind** (user's report: the sheets were made
+  for pupils revising a lesson seen in class, an adult learner discovers the notion; choice:
+  prompt only). `baseRules(training)` in `prompts/sheetPrompt.ts`: sections, exercises and cards
+  depend on the level (`SCHOOL_*` / `TRAINING_*` constants, `sheetShape(grade)`, `sheetKind`),
+  instead of more `replaceAll` in `forAdult`; school prompts are byte-identical. Formation:
+  « fiche de cours », a sheet read in 10–15 min, 3–6 sections of 10–30 lines (problem, idea and
+  why, step-by-step example, concrete case), no notion used before it is explained, worked
+  examples; 2–3 practice exercises per key point by rising difficulty, only on what the sheet
+  explains, a 2–3 sentence explanation, 4–6 `true_false` (the 60 s challenge needs 4 quick
+  questions), 5–8 cards; `prerequisites` = ids of the sheets to read before; a course chapter is
+  a path from the basics up (`TRAINING_PATH`). Not done (app side): hiding the challenge and the
+  cards, opening in « Détails », showing the prerequisites.
+
 ## Firestore model
 
 ```
