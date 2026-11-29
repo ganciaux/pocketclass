@@ -37,19 +37,38 @@ const withId = <T>(snap: { id: string; data: () => T | undefined }): WithId<T> |
 	return data ? { id: snap.id, ...data } : null;
 };
 
-/** A sheet with its exercises and assessment. */
-async function storedSheet(familyId: string, concept: WithId<ConceptRecord>): Promise<StoredSheet> {
-	const [exercises, assessment, images, sectionImages, files] = await Promise.all([
+/**
+ * What an export holds besides the text. `files: false` (the JSON sent to an AI for an update):
+ * no pictures nor PDFs, not even read. They are big, an AI would garble them, and an import
+ * without them keeps the ones already there.
+ */
+export interface ExportOptions {
+	files?: boolean;
+}
+
+/** A sheet with its exercises and assessment (and its pictures and PDFs, unless left out). */
+async function storedSheet(
+	familyId: string,
+	concept: WithId<ConceptRecord>,
+	{ files = true }: ExportOptions = {}
+): Promise<StoredSheet> {
+	const [exercises, assessment] = await Promise.all([
 		getDocs(exercisesCol(familyId, concept.id)),
-		getDoc(assessmentRef(familyId, concept.id)),
+		getDoc(assessmentRef(familyId, concept.id))
+	]);
+	const text = {
+		concept,
+		exercises: exercises.docs.map((d) => ({ id: d.id, ...d.data() })),
+		assessment: assessment.data() ?? null
+	};
+	if (!files) return text;
+	const [images, sectionImages, resourceFiles] = await Promise.all([
 		getDocs(mapImagesCol(familyId, concept.id)),
 		getDocs(sectionImagesCol(familyId, concept.id)),
 		getDocs(resourceFilesCol(familyId, concept.id))
 	]);
 	return {
-		concept,
-		exercises: exercises.docs.map((d) => ({ id: d.id, ...d.data() })),
-		assessment: assessment.data() ?? null,
+		...text,
 		mapImages: images.docs
 			.map((d) => d.data())
 			.sort((a, b) => a.order - b.order)
@@ -58,7 +77,7 @@ async function storedSheet(familyId: string, concept: WithId<ConceptRecord>): Pr
 			.map((d) => d.data())
 			.sort((a, b) => a.section - b.section || a.order - b.order)
 			.map(({ section, dataUrl }) => ({ section, dataUrl })),
-		resourceFiles: files.docs
+		resourceFiles: resourceFiles.docs
 			.map((d) => d.data())
 			.sort((a, b) => a.order - b.order)
 			.map(({ name, dataUrl }) => ({ name, dataUrl }))
@@ -66,13 +85,17 @@ async function storedSheet(familyId: string, concept: WithId<ConceptRecord>): Pr
 }
 
 /** The active sheets of a chapter, in order. */
-async function chapterSheets(familyId: string, chapterId: string): Promise<StoredSheet[]> {
+async function chapterSheets(
+	familyId: string,
+	chapterId: string,
+	options: ExportOptions = {}
+): Promise<StoredSheet[]> {
 	const sheets = await getDocs(query(conceptsCol(familyId), where('chapterId', '==', chapterId)));
 	const active = byOrder(
 		activeOnly(sheets.docs.map((d) => ({ id: d.id, ...d.data() }))),
 		(s) => s.title
 	);
-	return Promise.all(active.map((sheet) => storedSheet(familyId, sheet)));
+	return Promise.all(active.map((sheet) => storedSheet(familyId, sheet, options)));
 }
 
 /** The active chapters of a subject, in order, with their sheets. */
@@ -90,16 +113,16 @@ async function subjectContent(familyId: string, subjectId: string) {
 	);
 }
 
-export async function exportSheet(familyId: string, conceptId: string) {
+export async function exportSheet(familyId: string, conceptId: string, options?: ExportOptions) {
 	const concept = withId(await getDoc(conceptRef(familyId, conceptId)));
 	if (!concept) throw new Error(`Sheet not found: ${conceptId}`);
-	return sheetExport(await storedSheet(familyId, concept));
+	return sheetExport(await storedSheet(familyId, concept, options));
 }
 
-export async function exportChapter(familyId: string, chapterId: string) {
+export async function exportChapter(familyId: string, chapterId: string, options?: ExportOptions) {
 	const chapter = withId(await getDoc(chapterRef(familyId, chapterId)));
 	if (!chapter) throw new Error(`Chapter not found: ${chapterId}`);
-	return chapterExport(chapter, await chapterSheets(familyId, chapterId));
+	return chapterExport(chapter, await chapterSheets(familyId, chapterId, options));
 }
 
 export async function exportSubject(familyId: string, subjectId: string) {

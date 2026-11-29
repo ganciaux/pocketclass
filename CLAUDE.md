@@ -888,6 +888,19 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   diagram needing them shows its code): the precache grows from ~3.0 MB to ~6.0 MB instead of
   ~8.0 MB.
 
+- 2026-11-29 — **« Mettre à jour avec l'IA »** (user's request: update a design patterns chapter
+  with the new rules). The chapter page's AI card (« Fiches avec l'IA », `#ai`) has « Que
+  faire ? »: add a sheet (as before), update the whole chapter, or update one sheet; the sheet
+  page (parent) links to it with `?update=<sheet id>#ai`. An update reads the current export
+  **without pictures nor PDFs** (`exportSheet` / `exportChapter` `{ files: false }`: not even
+  read; an import without them keeps them) and builds `updatePrompt(ctx, current)` (pure,
+  `prompts/sheetPrompt.ts`): the current JSON, « same format back, whole », keep the sheet ids
+  and the ids of kept exercises (others are archived), keep `assessment`, a chapter may gain a
+  sheet; the sheets being updated are left out of the « not to reuse » lists; then the level's
+  usual rules. The export reloads when a sent sheet's `version` changes (after an import the
+  prompt sends the new version). Exports are typed `SheetExport` / `ChapterExport` (the `format`
+  literal). The answer is pasted in the same card (`sheetOrChapterSchema`, preview, import).
+
 ## Firestore model
 
 ```

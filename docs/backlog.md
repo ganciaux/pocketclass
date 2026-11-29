@@ -103,6 +103,10 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
   activité ; cas d'utilisation en flowchart) dans une partie, un exemple, un énoncé ou une
   explication ; l'app le dessine (Mermaid, hors ligne, chargé à la première fiche qui en a un).
   Un schéma invalide reste affiché en texte avec un message.
+- **Mettre à jour avec l'IA (2026-11-29)** : sur la page d'un chapitre, « Que faire ? » →
+  ajouter une fiche, mettre à jour tout le chapitre ou une fiche ; le prompt contient la version
+  actuelle (sans images ni PDF, qui restent en place) et demande les mêmes identifiants. Lien
+  depuis la fiche (parent). Coller la réponse dans la même carte, aperçu, enregistrer.
 - **Ce que l'enfant a répondu (2026-11-29)** : « Ta réponse » dans la correction du contrôle
   et du contrôle général ; chaque activité garde ses réponses fausses (question, réponse,
   bonne réponse), à ouvrir sous sa ligne dans l'historique (enfant et parent), pour les

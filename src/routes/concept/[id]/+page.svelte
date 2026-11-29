@@ -305,11 +305,21 @@
 				<AcquiredStamps familyId={session.familyId} sheet={concept} />
 				<AssessmentSettings familyId={session.familyId} sheet={concept} />
 				{@const familyId = session.familyId}
-				<ExportButton
-					label={fr.export.sheet}
-					fileName={exportFileName('fiche', concept.title)}
-					load={() => exportSheet(familyId, concept.id)}
-				/>
+				<div class="flex flex-wrap gap-2">
+					{#if concept.chapterId}
+						<a
+							class="btn btn-ghost btn-sm"
+							href={`${resolve('/parent/chapters/[id]', { id: concept.chapterId })}?update=${encodeURIComponent(concept.id)}#ai`}
+						>
+							<Icon paths={UI_ICONS.pencil} class="size-4" />{fr.import.updateWithAi}
+						</a>
+					{/if}
+					<ExportButton
+						label={fr.export.sheet}
+						fileName={exportFileName('fiche', concept.title)}
+						load={() => exportSheet(familyId, concept.id)}
+					/>
+				</div>
 			{/if}
 
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">

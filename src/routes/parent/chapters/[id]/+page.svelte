@@ -2,7 +2,7 @@
 	import { UI_ICONS } from '#lib/binder/icons.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import ExportButton from '#lib/components/ExportButton.svelte';
-	import { exportChapter } from '#lib/data/catalogExport.ts';
+	import { exportChapter, exportSheet } from '#lib/data/catalogExport.ts';
 	import { exportFileName } from '#lib/import/catalogExport.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import { session } from '#lib/auth.svelte.ts';
@@ -34,7 +34,7 @@
 	import { fr } from '#lib/i18n/fr.ts';
 	import { reorder, row } from '#lib/motion.ts';
 	import type { ImportPlan } from '#lib/import/sheetPlan.ts';
-	import { sheetPrompt } from '#lib/prompts/sheetPrompt.ts';
+	import { sheetPrompt, updatePrompt, type UpdateSource } from '#lib/prompts/sheetPrompt.ts';
 	import { renderInline } from '#lib/render/markdown.ts';
 	import {
 		CHAPTER_FORMAT,
@@ -45,6 +45,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { untrack } from 'svelte';
 
 	const t = fr.manage;
 	const ti = fr.import;
@@ -85,25 +86,73 @@
 		await goto(resolve('/parent/subjects/[id]', { id: chapter.subjectId }), { replace: true });
 	}
 
-	// Add a sheet (prompt + JSON).
+	// Sheets with the AI (prompt + JSON): add one, or update the chapter or one of its sheets.
+	/** The whole chapter in `target` (a sheet id never holds a « # »); '' = a new sheet. */
+	const WHOLE = '#chapter';
+	// The sheet page's « Mettre à jour avec l'IA » opens this page with `?update=<sheet id>`.
+	let target = $state(page.url.searchParams.get('update') ?? '');
 	let request = $state('');
 	let json = $state('');
 	let result = $state<ImportPlan | null>(null);
+
+	const activeSheets = $derived(activeOnly(sheetsLive.data ?? []));
+	/** The sheets the update sends, with their versions: after an import, the new one is read. */
+	const updateKey = $derived.by(() => {
+		if (!target) return '';
+		const sent = target === WHOLE ? activeSheets : activeSheets.filter((s) => s.id === target);
+		return sent.length > 0 ? `${target}|${sent.map((s) => `${s.id}@${s.version}`).join(',')}` : '';
+	});
+
+	/** The current version sent to the AI (export without pictures nor PDFs). */
+	let current = $state<UpdateSource | null>(null);
+	let currentFailed = $state(false);
+	$effect(() => {
+		const key = updateKey;
+		const familyId = session.familyId;
+		current = null;
+		currentFailed = false;
+		if (!key || !familyId) return;
+		let cancelled = false;
+		const sent = untrack(() => target);
+		const load =
+			sent === WHOLE
+				? exportChapter(familyId, chapterId, { files: false })
+				: exportSheet(familyId, sent, { files: false });
+		load.then(
+			(exported) => {
+				if (!cancelled) current = exported;
+			},
+			(error: unknown) => {
+				console.error('[update prompt]', error);
+				if (!cancelled) currentFailed = true;
+			}
+		);
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	const prompt = $derived.by(() => {
 		const chapter = chapterLive.data;
 		const subject = subjectLive.data;
 		if (!chapter || !subject) return '';
-		return sheetPrompt({
+		const ctx = {
 			subject: subject.name,
 			grade: subject.grade,
 			chapter: chapter.title,
 			group: chapter.group,
 			request,
-			existingTitles: activeOnly(sheetsLive.data ?? []).map((s) => s.title),
+			existingTitles: activeSheets.map((s) => s.title),
 			usedIds: (subjectSheetsLive.data ?? []).map((s) => s.id)
-		});
+		};
+		if (!updateKey) return sheetPrompt(ctx);
+		return current ? updatePrompt(ctx, current) : '';
 	});
+
+	/** Opened from a sheet (`#ai`): the AI card comes into view once the chapter is shown. */
+	function showIfTargeted(node: HTMLElement) {
+		if (page.url.hash === '#ai') node.scrollIntoView({ block: 'start' });
+	}
 
 	async function runImport(chapter: WithId<Chapter>, file: SheetOrChapterImport) {
 		if (!session.familyId) return;
@@ -233,19 +282,41 @@
 					</div>
 				</section>
 
-				<section class="card card-border bg-base-100">
+				<section id="ai" class="card scroll-mt-20 card-border bg-base-100" use:showIfTargeted>
 					<div class="card-body gap-3">
-						<h2 class="card-title">{ti.addSheet}</h2>
-						<p class="text-sm text-base-content/70">{ti.addSheetHelp}</p>
+						<h2 class="card-title">{ti.aiTitle}</h2>
+						{#if activeSheets.length > 0}
+							<label class="fieldset">
+								<span class="fieldset-legend">{ti.aiTarget}</span>
+								<select class="select w-full" bind:value={target}>
+									<option value="">{ti.targetNew}</option>
+									<option value={WHOLE}>{ti.targetChapter}</option>
+									{#each activeSheets as sheet (sheet.id)}
+										<option value={sheet.id}>{ti.targetSheet(sheet.title)}</option>
+									{/each}
+								</select>
+							</label>
+						{/if}
+						<p class="text-sm text-base-content/70">
+							{updateKey ? ti.updateHelp : ti.addSheetHelp}
+						</p>
 						<label class="fieldset">
-							<span class="fieldset-legend">{ti.request}</span>
+							<span class="fieldset-legend">{updateKey ? ti.changeRequest : ti.request}</span>
 							<input
 								class="input w-full"
 								bind:value={request}
-								placeholder={ti.requestPlaceholder}
+								placeholder={updateKey ? ti.changePlaceholder : ti.requestPlaceholder}
 							/>
 						</label>
-						{#if prompt}<PromptCopy {prompt} />{/if}
+						{#if prompt}
+							<PromptCopy {prompt} />
+						{:else if currentFailed}
+							<p role="alert" class="alert alert-error alert-soft">{fr.export.failed}</p>
+						{:else if updateKey}
+							<p class="flex items-center gap-2 text-sm text-base-content/70" role="status">
+								<span class="loading loading-spinner loading-sm"></span>{ti.loadingCurrent}
+							</p>
+						{/if}
 						<JsonPaste
 							schema={sheetOrChapterSchema}
 							bind:value={json}

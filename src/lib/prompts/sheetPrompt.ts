@@ -1,6 +1,11 @@
 import { TRAINING_GRADE } from '#lib/data/types.ts';
 import { generatorsForGrade } from '#lib/generators/catalog.ts';
-import { CHAPTERS_FORMAT, MAX_CHAPTERS, MIN_SHEETS_PER_CHAPTER } from '#lib/schemas/chapter.ts';
+import {
+	CHAPTER_FORMAT,
+	CHAPTERS_FORMAT,
+	MAX_CHAPTERS,
+	MIN_SHEETS_PER_CHAPTER
+} from '#lib/schemas/chapter.ts';
 import {
 	FLASHCARD_LIMITS,
 	MAP_LEAF_LENGTH,
@@ -8,6 +13,7 @@ import {
 	RESOURCE_TITLE_MAX,
 	SHEET_FORMAT
 } from '#lib/schemas/sheet.ts';
+import type { ChapterExport, SheetExport } from '#lib/import/catalogExport.ts';
 
 /**
  * Prompts the parent copies into an external AI to get a sheet (`sheet@1`) or a whole course
@@ -260,6 +266,59 @@ Découpage en chapitres :
 
 ${rules(ctx.grade)}
 - Les identifiants des fiches sont uniques dans tout le JSON et commencent par "${prefix}".`
+	);
+}
+
+/** What a « Mettre à jour avec l'IA » prompt sends: the app's export of a sheet or a chapter. */
+export type UpdateSource = SheetExport | ChapterExport;
+
+/**
+ * Prompt to rewrite existing sheets (one, or a whole chapter): the current JSON goes with it and
+ * the answer comes back in the same format, pasted on the chapter page (same ids = update in
+ * place). The sheets being updated are left out of the « not to reuse » lists, which `ctx` gives
+ * for the whole chapter / family as for a new sheet.
+ */
+export function updatePrompt(ctx: PromptContext, current: UpdateSource): string {
+	const chapter = current.format === CHAPTER_FORMAT;
+	const updated = new Set(chapter ? current.sheets.map((s) => s.id) : [current.id]);
+	const titles = chapter ? [] : ctx.existingTitles.filter((title) => title !== current.title);
+	const usedIds = ctx.usedIds.filter((id) => !updated.has(id));
+	const lines = [
+		`Matière : ${ctx.subject} (${ctx.grade}).`,
+		`Chapitre : ${ctx.chapter}${ctx.group ? ` (partie « ${ctx.group} »)` : ''}.`
+	];
+	if (titles.length > 0) lines.push(`Autres fiches de ce chapitre : ${titles.join(' ; ')}.`);
+	if (usedIds.length > 0) {
+		lines.push(
+			`Identifiants de fiches déjà utilisés (à ne pas reprendre) : ${usedIds.join(', ')}.`
+		);
+	}
+	const what = chapter ? 'les fiches de ce chapitre' : sheetKind(ctx.grade, false);
+	const fallback = `réécris ${chapter ? 'les fiches' : 'la fiche'} en appliquant toutes les règles ci-dessous`;
+	return adapt(
+		ctx.grade,
+		`Tu mets à jour ${what} pour ${learner(ctx.grade)}, au format JSON "${current.format}".
+
+${lines.join('\n')}
+Ce qu'il faut changer : ${request(ctx, fallback)}.
+
+Version actuelle (exportée par l'application) :
+${JSON.stringify(current, null, 2)}
+
+Réponds avec la version mise à jour, au même format ("${current.format}"), en entier, où chaque fiche a cette forme :
+${sheetShape(ctx.grade)}
+
+Mise à jour :
+- Garde exactement les mêmes "id" de fiches : une fiche avec un autre identifiant serait créée en double.
+- Garde l'"id" d'un exercice que tu conserves ou améliores ; donne un nouvel identifiant seulement à un exercice nouveau. Un exercice absent de ta réponse sera retiré.
+- Garde "assessment" tel quel ("passRate" et "points" compris).${
+			chapter
+				? `
+- Garde l'ordre des fiches. Tu peux ajouter une fiche si une notion manque : son identifiant commence par "${idPrefix(ctx.subject, ctx.grade)}".`
+				: ''
+		}
+
+${rules(ctx.grade)}`
 	);
 }
 

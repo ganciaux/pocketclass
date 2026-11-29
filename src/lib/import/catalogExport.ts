@@ -106,9 +106,15 @@ export function subjectDoc(
 	});
 }
 
-export const sheetExport = (sheet: StoredSheet) => ({ format: SHEET_FORMAT, ...sheetDoc(sheet) });
+export type SheetExport = SheetDoc & { format: typeof SHEET_FORMAT };
+export type ChapterExport = ChapterDoc & { format: typeof CHAPTER_FORMAT };
 
-export const chapterExport = (chapter: Chapter, sheets: StoredSheet[]) => ({
+export const sheetExport = (sheet: StoredSheet): SheetExport => ({
+	format: SHEET_FORMAT,
+	...sheetDoc(sheet)
+});
+
+export const chapterExport = (chapter: Chapter, sheets: StoredSheet[]): ChapterExport => ({
 	format: CHAPTER_FORMAT,
 	...chapterDoc(chapter, sheets)
 });

@@ -816,9 +816,21 @@ export const fr = {
 			'Supprime définitivement la fiche, ses exercices, la progression et les remarques des enfants. Pour la retirer sans rien perdre, masque-la plutôt.'
 	},
 	import: {
-		addSheet: 'Ajouter une fiche',
+		/** Chapter page: the AI card, to add a sheet or update existing ones. */
+		aiTitle: "Fiches avec l'IA",
+		aiTarget: 'Que faire ?',
+		targetNew: 'Ajouter une fiche',
+		targetChapter: 'Mettre à jour tout le chapitre',
+		targetSheet: (title: string) => `Mettre à jour « ${title} »`,
 		addSheetHelp:
-			"Décris la fiche voulue, copie le prompt dans l'IA de ton choix, puis colle sa réponse ici. Pour modifier une fiche, colle une nouvelle version avec le même identifiant. Un chapitre exporté (puis retouché) peut aussi être collé ici : ses fiches sont mises à jour dans ce chapitre.",
+			"Décris la fiche voulue, copie le prompt dans l'IA de ton choix, puis colle sa réponse ici. Un chapitre exporté (puis retouché) peut aussi être collé ici : ses fiches sont mises à jour dans ce chapitre.",
+		updateHelp:
+			"Le prompt contient la version actuelle (sans les images ni les PDF, qui restent en place). Dis ce qu'il faut changer, copie le prompt dans l'IA, puis colle sa réponse ici : l'aperçu montre les fiches mises à jour avant d'enregistrer. Pour un gros chapitre, mieux vaut une fiche à la fois : la réponse de l'IA pourrait être coupée.",
+		changeRequest: "Ce qu'il faut changer (facultatif)",
+		changePlaceholder: 'Ex. : ajoute des diagrammes de classes',
+		/** Sheet page (parent): opens the chapter's AI card set to update this sheet. */
+		updateWithAi: "Mettre à jour avec l'IA",
+		loadingCurrent: 'Lecture de la version actuelle…',
 		importChapter: 'Importer un cours',
 		importChapterHelp:
 			"Décris le cours, ou joins ses photos à l'IA avec le prompt : elle le découpe en chapitres (un par grand thème) avec leurs fiches. Pour mettre à jour un chapitre existant, colle son JSON dans la page de ce chapitre.",

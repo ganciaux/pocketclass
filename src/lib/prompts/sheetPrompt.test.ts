@@ -1,10 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { chapterSchema } from '#lib/schemas/chapter.ts';
+import { SHEET_FORMAT } from '#lib/schemas/sheet.ts';
 import {
 	coursePrompt,
 	fixPrompt,
 	idPrefix,
 	sheetPrompt,
+	updatePrompt,
 	type CourseContext,
+	type UpdateSource,
 	type PromptContext
 } from './sheetPrompt.ts';
 
@@ -254,5 +259,69 @@ describe('prompts', () => {
 			expect(sheetPrompt(ctx)).toContain('pour un élève de 3e');
 			expect(sheetPrompt(ctx)).not.toContain('Niveau professionnel');
 		});
+	});
+});
+
+describe('update prompt', () => {
+	const chapter = chapterSchema.parse(
+		JSON.parse(readFileSync('static/samples/maths-3e-revisions.json', 'utf8'))
+	);
+	const [first, second] = chapter.sheets;
+	const sheet: UpdateSource = { format: SHEET_FORMAT, ...first };
+	const update: PromptContext = {
+		...ctx,
+		request: '',
+		existingTitles: chapter.sheets.map((s) => s.title),
+		usedIds: [...chapter.sheets.map((s) => s.id), 'other-chapter-sheet']
+	};
+
+	it('sends the current sheet and asks the same format back', () => {
+		const prompt = updatePrompt(update, sheet);
+		expect(prompt).toContain('Tu mets à jour une fiche de révision');
+		expect(prompt).toContain('au format JSON "pocketclass/sheet@1"');
+		expect(prompt).toContain(`"id": "${first.id}"`);
+		expect(prompt).toContain('au même format ("pocketclass/sheet@1")');
+		expect(prompt).toContain('"keyPoints"');
+	});
+
+	it('keeps the ids of the sheets and of the exercises it keeps', () => {
+		const prompt = updatePrompt(update, sheet);
+		expect(prompt).toContain('Garde exactement les mêmes "id" de fiches');
+		expect(prompt).toContain('Garde l\'"id" d\'un exercice que tu conserves ou améliores');
+		expect(prompt).toContain('Garde "assessment" tel quel');
+	});
+
+	it('never lists the sheets being updated as ids or titles not to reuse', () => {
+		const prompt = updatePrompt(update, sheet);
+		expect(prompt).toContain('(à ne pas reprendre) : ' + second.id);
+		expect(prompt).not.toMatch(new RegExp(`à ne pas reprendre\\) :[^\\n]*\\b${first.id}\\b`));
+		expect(prompt).toContain('other-chapter-sheet');
+		expect(prompt).toContain(`Autres fiches de ce chapitre : ${second.title}`);
+	});
+
+	it('updates a whole chapter, which may gain a sheet', () => {
+		const prompt = updatePrompt(update, { ...chapter });
+		expect(prompt).toContain('Tu mets à jour les fiches de ce chapitre');
+		expect(prompt).toContain('au même format ("pocketclass/chapter@1")');
+		expect(prompt).toContain("Garde l'ordre des fiches");
+		expect(prompt).toContain('commence par "mathematiques-3e-"');
+		expect(prompt).not.toContain('Autres fiches de ce chapitre');
+		expect(prompt).toContain('(à ne pas reprendre) : other-chapter-sheet.');
+	});
+
+	it('says what to change, or to apply the rules when nothing is asked', () => {
+		expect(updatePrompt({ ...update, request: 'ajoute des schémas' }, sheet)).toContain(
+			"Ce qu'il faut changer : ajoute des schémas."
+		);
+		expect(updatePrompt(update, sheet)).toContain(
+			"Ce qu'il faut changer : réécris la fiche en appliquant toutes les règles ci-dessous."
+		);
+	});
+
+	it('speaks to an adult and asks for a lesson at the « Formation » level', () => {
+		const prompt = updatePrompt({ ...update, grade: 'Formation' }, sheet);
+		expect(prompt).toContain('Tu mets à jour une fiche de cours pour un apprenant adulte');
+		expect(prompt).toContain('un cours pour découvrir la notion');
+		expect(prompt).toContain('```mermaid');
 	});
 });
