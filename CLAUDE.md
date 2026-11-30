@@ -910,6 +910,12 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   (`<ThemeChoice>`) and « Aa » in the « L'essentiel » title row of `<SheetView>` (one step bigger
   per tap, back to normal after the biggest: `nextTextSize`).
 
+- 2026-11-30 — **Prompt rules found in use** (user's feedback): the prompt now says that « -> »
+  is refused at import in answers and distractors (write « → » or a word), that `warnings` goes
+  at the root of the JSON next to `format` (inside a sheet or a chapter it is stripped), and, for
+  Mermaid class diagrams, that the static `$` / abstract `*` mark ends the line, after the return
+  type (`+area() number*`, never `+area()* number`).
+
 ## Firestore model
 
 ```

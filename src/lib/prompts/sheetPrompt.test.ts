@@ -324,4 +324,12 @@ describe('update prompt', () => {
 		expect(prompt).toContain('un cours pour découvrir la notion');
 		expect(prompt).toContain('```mermaid');
 	});
+
+	it('says where the import refuses « -> », where "warnings" goes and how Mermaid marks static and abstract', () => {
+		const prompt = sheetPrompt(ctx);
+		expect(prompt).toContain("La suite « -> » est refusée à l'import");
+		expect(prompt).toContain('"warnings" se place à la racine du JSON');
+		expect(coursePrompt(course)).toContain('"warnings" se place à la racine du JSON');
+		expect(sheetPrompt({ ...ctx, grade: 'Formation' })).toContain('« +area() number* »');
+	});
 });
