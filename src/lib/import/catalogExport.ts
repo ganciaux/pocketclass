@@ -102,6 +102,7 @@ export function subjectDoc(
 		color: subject.color,
 		icon: subject.icon,
 		image: subject.image,
+		exampleDomain: subject.exampleDomain,
 		chapters: chapters.map(({ chapter, sheets }) => chapterDoc(chapter, sheets))
 	});
 }

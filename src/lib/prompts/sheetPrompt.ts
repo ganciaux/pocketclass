@@ -33,6 +33,23 @@ export interface PromptContext {
 	existingTitles: string[];
 	/** Sheet ids already used in the family (ids are family-wide). */
 	usedIds: string[];
+	/** The subject's « fil rouge » of examples (`Subject.exampleDomain`), if the parent set one. */
+	exampleDomain?: string;
+}
+
+/**
+ * The example domain shared by every prompt of a subject: the AI of chapter 5 refactors the same
+ * classes as the one of chapter 1, even in another conversation. Without one, an adult course
+ * keeps one domain across its JSON and names it, so the parent can set it on the subject.
+ */
+function domainRule(grade: string, exampleDomain: string | undefined): string {
+	const domain = exampleDomain?.trim();
+	if (domain)
+		return `
+- Fil rouge des exemples de cette matière : ${domain}. Tous les exemples, exercices et diagrammes reprennent ce domaine (mêmes classes, mêmes noms) : d'un chapitre à l'autre on retravaille les mêmes objets (au chapitre 5, on refactore le même code qu'au chapitre 1), et la progression se voit.`;
+	if (!isTraining(grade)) return '';
+	return `
+- Garde un seul domaine d'exemple pour tout le JSON (ex. une boutique en ligne : Order, Payment, Customer), repris d'une fiche à l'autre, et nomme-le dans "warnings" (« Fil rouge : … ») pour que le parent le note sur la matière.`;
 }
 
 /** "maths-3e-" from "Mathématiques" and "3e": prefix suggested for new sheet ids. */
@@ -204,7 +221,7 @@ Format attendu (un seul objet JSON) :
 où une fiche a cette forme :
 ${sheetShape(ctx.grade)}
 
-${rules(ctx.grade)}
+${rules(ctx.grade)}${domainRule(ctx.grade, ctx.exampleDomain)}
 - L'identifiant de la fiche commence par "${prefix}" (ex. "${prefix}fractions").`
 	);
 }
@@ -219,6 +236,8 @@ export interface CourseContext {
 	existingChapters: { title: string; group: string | null }[];
 	/** Sheet ids already used in the family (ids are family-wide). */
 	usedIds: string[];
+	/** The subject's « fil rouge » of examples, if the parent set one. */
+	exampleDomain?: string;
 }
 
 function courseContext(ctx: CourseContext): string {
@@ -264,7 +283,7 @@ Découpage en chapitres :
 - ${MAX_CHAPTERS} chapitres au plus, dans l'ordre du cours ; dans chaque chapitre, une fiche par notion, dans l'ordre où l'élève doit les ${isTraining(ctx.grade) ? 'découvrir' : 'réviser'}.${isTraining(ctx.grade) ? TRAINING_PATH : ''}
 - "title" : court et parlant, il dit de quoi parle le chapitre (ex. « Le prétérit », pas « Thème 2 »). "group" (facultatif) : la partie qui regroupe des chapitres voisins (ex. « Grammaire », « Vocabulaire ») ; reprends une partie existante quand elle convient.
 
-${rules(ctx.grade)}
+${rules(ctx.grade)}${domainRule(ctx.grade, ctx.exampleDomain)}
 - Les identifiants des fiches sont uniques dans tout le JSON et commencent par "${prefix}".`
 	);
 }
@@ -318,7 +337,7 @@ Mise à jour :
 				: ''
 		}
 
-${rules(ctx.grade)}`
+${rules(ctx.grade)}${domainRule(ctx.grade, ctx.exampleDomain)}`
 	);
 }
 

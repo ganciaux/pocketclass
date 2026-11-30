@@ -792,6 +792,11 @@ export const fr = {
 		create: 'Créer',
 		nameRequired: 'Indique un nom.',
 		subjectSettings: 'Réglages de la matière',
+		/** The subject's « fil rouge » of examples, reused by every prompt of the subject. */
+		exampleDomain: 'Fil rouge des exemples (facultatif)',
+		exampleDomainPlaceholder: 'Ex. : boutique en ligne : Order, Payment, Customer',
+		exampleDomainHelp:
+			"Repris dans chaque prompt de la matière : d'un chapitre à l'autre, l'IA réutilise les mêmes exemples et la progression se voit.",
 		chapterSettings: 'Réglages du chapitre',
 		saved: 'Enregistré.',
 		chapters: 'Chapitres',

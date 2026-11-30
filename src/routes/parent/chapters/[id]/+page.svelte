@@ -143,7 +143,8 @@
 			group: chapter.group,
 			request,
 			existingTitles: activeSheets.map((s) => s.title),
-			usedIds: (subjectSheetsLive.data ?? []).map((s) => s.id)
+			usedIds: (subjectSheetsLive.data ?? []).map((s) => s.id),
+			exampleDomain: subject.exampleDomain
 		};
 		if (!updateKey) return sheetPrompt(ctx);
 		return current ? updatePrompt(ctx, current) : '';

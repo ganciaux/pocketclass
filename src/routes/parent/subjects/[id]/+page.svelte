@@ -115,7 +115,8 @@
 				title: c.title,
 				group: c.group
 			})),
-			usedIds: (sheetsLive.data ?? []).map((s) => s.id)
+			usedIds: (sheetsLive.data ?? []).map((s) => s.id),
+			exampleDomain: subject.exampleDomain
 		});
 	}
 

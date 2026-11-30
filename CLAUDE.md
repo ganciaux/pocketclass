@@ -916,6 +916,14 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   Mermaid class diagrams, that the static `$` / abstract `*` mark ends the line, after the return
   type (`+area() number*`, never `+area()* number`).
 
+- 2026-11-30 — **« Fil rouge » of a subject** (user's feedback: one example domain kept from
+  chapter to chapter makes the progression visible). Optional `exampleDomain` on the subject
+  (≤ `EXAMPLE_DOMAIN_MAX` 200, set in « Réglages de la matière », empty removes it), exported in
+  `subject@1` / `binder@1` and restored. Every prompt of the subject (sheet, course, update) adds
+  « Fil rouge des exemples de cette matière : … » (`domainRule`): same classes and names across
+  chapters, even in another AI conversation. Without one, an adult course (« Formation ») keeps
+  one domain across its JSON and names it in `warnings`, so the parent can set it.
+
 ## Firestore model
 
 ```
@@ -928,7 +936,7 @@ families/{familyId}                            { name, admins: [uid], createdAt 
   devices/{uid}                                { profileId, code, linkedAt }      (child phone, anonymous uid)
   profiles/{profileId}                         { firstName, role: admin|child, grade, points, nickname?, avatar?,
                                                  extraSubjects?, lastEarningId? }
-  subjects/{subjectId}                         { name, grade, color, order, archived, icon?, image? }   (auto id)
+  subjects/{subjectId}                         { name, grade, color, order, archived, icon?, image?, exampleDomain? }   (auto id)
   chapters/{chapterId}                         { subjectId, title, group|null, order, archived }   (auto id)
   concepts/{conceptId}                         { subjectId, chapterId, title, order, tags?, prerequisites, keyPoints,
                                                  mindMap?, flashcards?, resources?, figures?, sheet, summaryInstruction, version, updatedAt, archived }   (a sheet)

@@ -332,4 +332,14 @@ describe('update prompt', () => {
 		expect(coursePrompt(course)).toContain('"warnings" se place à la racine du JSON');
 		expect(sheetPrompt({ ...ctx, grade: 'Formation' })).toContain('« +area() number* »');
 	});
+
+	it('gives every prompt of a subject its « fil rouge » of examples', () => {
+		const exampleDomain = 'boutique en ligne : Order, Payment, Customer';
+		const rule = `Fil rouge des exemples de cette matière : ${exampleDomain}.`;
+		expect(sheetPrompt({ ...ctx, exampleDomain })).toContain(rule);
+		expect(coursePrompt({ ...course, exampleDomain })).toContain(rule);
+		// Without one: an adult course keeps one domain and names it; a school sheet says nothing.
+		expect(coursePrompt({ ...course, grade: 'Formation' })).toContain('« Fil rouge : … »');
+		expect(sheetPrompt(ctx)).not.toContain('Fil rouge');
+	});
 });

@@ -312,7 +312,8 @@ export function planSubject(
 		order: target.order,
 		archived: false,
 		...(subject.icon ? { icon: subject.icon } : {}),
-		...(subject.image ? { image: subject.image } : {})
+		...(subject.image ? { image: subject.image } : {}),
+		...(subject.exampleDomain ? { exampleDomain: subject.exampleDomain } : {})
 	};
 	const ops: WriteOp[] = [
 		{ kind: 'set', path: [COLLECTIONS.subjects, target.subjectId], data: { ...record } }

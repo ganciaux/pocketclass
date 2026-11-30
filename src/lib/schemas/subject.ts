@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GRADES, SUBJECT_COLORS, SUBJECT_ICONS } from '#lib/data/types.ts';
+import { EXAMPLE_DOMAIN_MAX, GRADES, SUBJECT_COLORS, SUBJECT_ICONS } from '#lib/data/types.ts';
 import { chapterBodySchema, checkSheetsOf } from './chapter.ts';
 import { text } from './common.ts';
 
@@ -25,6 +25,8 @@ export const subjectBodySchema = z.object({
 		.max(60000)
 		.regex(/^data:image\/(webp|jpeg|png);base64,/)
 		.optional(),
+	/** « Fil rouge » of the examples, reused by every prompt of the subject. */
+	exampleDomain: text.max(EXAMPLE_DOMAIN_MAX).optional(),
 	chapters: z.array(chapterBodySchema)
 });
 

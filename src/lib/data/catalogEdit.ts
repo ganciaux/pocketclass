@@ -22,11 +22,27 @@ export function createSubject(familyId: string, subject: Omit<Subject, 'archived
 export function updateSubject(
 	familyId: string,
 	subjectId: string,
-	{ image, ...patch }: Partial<Pick<Subject, 'name' | 'color' | 'icon'>> & { image?: string | null }
+	{
+		image,
+		exampleDomain,
+		...patch
+	}: Partial<Pick<Subject, 'name' | 'color' | 'icon'>> & {
+		image?: string | null;
+		exampleDomain?: string | null;
+	}
 ): void {
 	const ref = familyDoc(familyId, COLLECTIONS.subjects, subjectId);
-	const imageField = image === undefined ? {} : { image: image ?? deleteField() };
-	inBackground(updateDoc(ref, { ...patch, ...imageField }), 'update subject');
+	// null (or empty) removes an optional field.
+	const optional = (key: string, value: string | null | undefined) =>
+		value === undefined ? {} : { [key]: value || deleteField() };
+	inBackground(
+		updateDoc(ref, {
+			...patch,
+			...optional('image', image),
+			...optional('exampleDomain', exampleDomain)
+		}),
+		'update subject'
+	);
 }
 
 export function createChapter(familyId: string, chapter: Omit<Chapter, 'archived'>): string {

@@ -219,7 +219,15 @@ export interface Subject {
 	icon?: SubjectIcon;
 	/** Picture or logo chosen by the parent (small data URL, like a profile avatar); wins over the icon. */
 	image?: string;
+	/**
+	 * « Fil rouge »: the example domain every prompt of the subject reuses (e.g. « boutique en
+	 * ligne : Order, Payment, Customer »), so chapter 5 refactors the same classes as chapter 1.
+	 */
+	exampleDomain?: string;
 }
+
+/** Length of a subject's example domain (« fil rouge »). */
+export const EXAMPLE_DOMAIN_MAX = 200;
 
 /** families/{familyId}/chapters/{chapterId}: a folder of sheets inside a subject. */
 export interface Chapter {

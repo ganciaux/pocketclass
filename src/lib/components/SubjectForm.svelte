@@ -5,6 +5,7 @@
 	import SubjectBadge from '#lib/components/SubjectBadge.svelte';
 	import { updateSubject } from '#lib/data/catalogEdit.ts';
 	import {
+		EXAMPLE_DOMAIN_MAX,
 		SUBJECT_COLORS,
 		SUBJECT_ICONS,
 		type Subject,
@@ -28,6 +29,8 @@
 	let icon = $state<SubjectIcon>(subjectIcon(subject));
 	// svelte-ignore state_referenced_locally
 	let image = $state<string | null>(subject.image ?? null);
+	// svelte-ignore state_referenced_locally
+	let exampleDomain = $state(subject.exampleDomain ?? '');
 	let imageError = $state<string | null>(null);
 	let saved = $state(false);
 
@@ -49,7 +52,13 @@
 	function save(event: SubmitEvent) {
 		event.preventDefault();
 		if (!name.trim()) return;
-		updateSubject(familyId, subject.id, { name: name.trim(), color, icon, image });
+		updateSubject(familyId, subject.id, {
+			name: name.trim(),
+			color,
+			icon,
+			image,
+			exampleDomain: exampleDomain.trim() || null
+		});
 		saved = true;
 	}
 </script>
@@ -132,6 +141,17 @@
 			{/if}
 			{#if imageError}<p role="alert" class="text-sm text-error">{imageError}</p>{/if}
 		</div>
+
+		<label class="fieldset">
+			<span class="fieldset-legend">{t.exampleDomain}</span>
+			<textarea
+				class="textarea w-full"
+				rows="2"
+				maxlength={EXAMPLE_DOMAIN_MAX}
+				placeholder={t.exampleDomainPlaceholder}
+				bind:value={exampleDomain}></textarea>
+			<span class="label whitespace-normal">{t.exampleDomainHelp}</span>
+		</label>
 
 		<div class="flex items-center gap-3">
 			<button class="btn btn-primary" type="submit">{fr.common.save}</button>
