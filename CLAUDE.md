@@ -924,6 +924,15 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   chapters, even in another AI conversation. Without one, an adult course (« Formation ») keeps
   one domain across its JSON and names it in `warnings`, so the parent can set it.
 
+- 2026-11-30 — **« À lire avant » on a sheet** (user's question: links from sheet to sheet
+  without losing the thread). The AI's `prerequisites` (asked in « Formation », stored since the
+  start, never shown) appear under the sheet title: links to the subject's sheets
+  (`prerequisiteSheets` in `binder.ts`: AI order, unknown / hidden ids and the sheet itself
+  dropped), ticked once read. A link adds `?from=<sheet>`, and the sheet opened that way shows
+  « Revenir à « … » » (navigation style) under its back link, besides the chapter. One step only
+  (a prerequisite's own prerequisite points back to it, not to the first sheet). No links inside
+  the text (set aside: more rules for the AI and an import check).
+
 ## Firestore model
 
 ```

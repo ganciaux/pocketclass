@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	prerequisiteSheets,
 	sheetPosition,
 	sheetsInBinderOrder,
 	childSheets,
@@ -385,5 +386,16 @@ describe('sheetPosition', () => {
 	it('has no place for a hidden or unknown sheet', () => {
 		expect(sheetPosition(chapter, 'x')).toBeNull();
 		expect(sheetPosition(chapter, 'nope')).toBeNull();
+	});
+});
+
+describe('prerequisiteSheets', () => {
+	const sheet = (id: string, archived = false) => ({ id, title: id, archived });
+	const sheets = [sheet('a'), sheet('b'), sheet('hidden', true), sheet('self')];
+
+	it('keeps the AI order, drops unknown, hidden, repeated ids and the sheet itself', () => {
+		const ids = ['b', 'unknown', 'hidden', 'a', 'b', 'self'];
+		expect(prerequisiteSheets(ids, 'self', sheets).map((s) => s.id)).toEqual(['b', 'a']);
+		expect(prerequisiteSheets(undefined, 'self', sheets)).toEqual([]);
 	});
 });

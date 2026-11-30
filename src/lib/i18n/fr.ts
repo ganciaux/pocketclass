@@ -131,6 +131,10 @@ export const fr = {
 	},
 	concept: {
 		position: (n: number, total: number) => `Fiche ${n} sur ${total} du chapitre`,
+		/** Sheets to read before this one (`prerequisites`), and the way back from one of them. */
+		prerequisites: 'À lire avant',
+		prerequisiteRead: '(déjà lue)',
+		backTo: (title: string) => `Revenir à « ${title} »`,
 		nextSheet: 'Fiche suivante',
 		/** Icon toggle between a section's text and its summary: the whole sheet (no `n`) or part n. */
 		showSummary: (n?: number) =>

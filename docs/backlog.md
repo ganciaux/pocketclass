@@ -5,6 +5,10 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
 
 ## Ce qui est fait
 
+- **Prompt et liens entre fiches** (2026-11-30) : règles « -> », place de "warnings" et marques
+  Mermaid ; « Fil rouge des exemples » sur la matière, repris par chaque prompt ; « À lire avant »
+  sous le titre d'une fiche (cochées si lues) avec « Revenir à … » sur la fiche ouverte. Mis de
+  côté : liens vers une autre fiche à l'intérieur du texte.
 - **Taille du texte** (2026-11-30) : Normal · Grand · Très grand pour toute l'app, dans « Mon
   profil » (carte « Affichage ») et avec le bouton « Aa » de « L'essentiel » sur chaque fiche ;
   retenue sur l'appareil.

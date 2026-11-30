@@ -242,6 +242,20 @@ export function sheetPosition<S extends Ordered & { id: string; title: string; a
 	return { position: index + 1, total: list.length, next: list[index + 1] ?? null };
 }
 
+/**
+ * The sheets to read before this one (`prerequisites`, ids written by the AI), in the AI's order:
+ * only those that exist and are not hidden among `sheets` (the subject's), never the sheet itself.
+ */
+export function prerequisiteSheets<S extends { id: string; archived: boolean }>(
+	prerequisites: string[] | undefined,
+	sheetId: string,
+	sheets: S[]
+): S[] {
+	const byId = new Map(activeOnly(sheets).map((s) => [s.id, s]));
+	const ids = [...new Set(prerequisites ?? [])].filter((id) => id !== sheetId);
+	return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
 /** Active sheets of active chapters in binder order: chapter after chapter, each in its order. */
 export function sheetsInBinderOrder<
 	S extends Ordered & { chapterId: string; title: string; archived: boolean },

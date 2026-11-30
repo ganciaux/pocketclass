@@ -13,7 +13,12 @@
 	import ExportButton from '#lib/components/ExportButton.svelte';
 	import { exportSheet } from '#lib/data/catalogExport.ts';
 	import { exportFileName } from '#lib/import/catalogExport.ts';
-	import { isAcquired, isRead as readOf, sheetPosition } from '#lib/binder/binder.ts';
+	import {
+		isAcquired,
+		isRead as readOf,
+		prerequisiteSheets,
+		sheetPosition
+	} from '#lib/binder/binder.ts';
 	import AcquiredStamp from '#lib/components/AcquiredStamp.svelte';
 	import AcquiredStamps from '#lib/components/AcquiredStamps.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
@@ -29,13 +34,20 @@
 	import { SUBJECT_TEXT } from '#lib/binder/colors.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import SubjectBadge from '#lib/components/SubjectBadge.svelte';
-	import { watchChapter, watchConcept, watchSheetsOf, watchSubject } from '#lib/data/catalog.ts';
+	import {
+		watchChapter,
+		watchConcept,
+		watchSheetsOf,
+		watchSheetsOfSubject,
+		watchSubject
+	} from '#lib/data/catalog.ts';
 	import { live } from '#lib/data/live.svelte.ts';
 	import {
 		markOpened,
 		setAcquired,
 		setConceptRead,
-		watchConceptProgress
+		watchConceptProgress,
+		watchProgress
 	} from '#lib/data/progress.ts';
 	import type { ConceptRecord, SubjectColor, WithId } from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
@@ -102,6 +114,27 @@
 	);
 	const color = $derived<SubjectColor>(subjectLive.data?.color ?? 'amber');
 
+	// « À lire avant »: the sheets this one builds on (the AI's `prerequisites`, in the subject),
+	// ticked once read. Opened with `?from=` so that sheet offers the way back here.
+	const subjectSheetsLive = live(
+		() => session.familyId && subjectId && watchSheetsOfSubject(session.familyId, subjectId)
+	);
+	const progressLive = live(
+		() => session.familyId && profileId && watchProgress(session.familyId, profileId)
+	);
+	const prerequisites = $derived(
+		prerequisiteSheets(conceptLive.data?.prerequisites, conceptId, subjectSheetsLive.data ?? [])
+	);
+	const readIds = $derived(
+		new Set((progressLive.data ?? []).filter((p) => readOf(p)).map((p) => p.id))
+	);
+	/** The sheet that sent here through « À lire avant » (`?from=`), for « Revenir à … ». */
+	const cameFrom = $derived.by(() => {
+		const from = page.url.searchParams.get('from');
+		if (!from || from === conceptId) return null;
+		return (subjectSheetsLive.data ?? []).find((s) => s.id === from && !s.archived) ?? null;
+	});
+
 	// The profile's notes, filtered to this sheet (one listener, cached for "My notes" too).
 	const notesLive = live(
 		() => session.familyId && profileId && watchNotes(session.familyId, profileId)
@@ -149,6 +182,16 @@
 					</div>
 				{/if}
 			</div>
+			{#if cameFrom}
+				<!-- Back to the sheet that sent here (« À lire avant »), besides the chapter. -->
+				<a
+					class="btn btn-soft btn-primary btn-sm self-start"
+					href={resolve('/concept/[id]', { id: cameFrom.id })}
+				>
+					<Icon paths={UI_ICONS.chevronLeft} class="size-4" />
+					{t.backTo(cameFrom.title)}
+				</a>
+			{/if}
 			<header class="flex flex-col gap-1">
 				{#if subjectLive.data}
 					<span class="flex min-w-0 items-center gap-2 text-sm font-bold text-base-content/60">
@@ -186,6 +229,28 @@
 							</li>
 						{/each}
 					</ul>
+				{/if}
+				{#if prerequisites.length > 0}
+					<nav
+						class="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1 text-sm"
+						aria-label={t.prerequisites}
+					>
+						<span class="font-bold text-base-content/60">{t.prerequisites} :</span>
+						{#each prerequisites as sheet (sheet.id)}
+							<a
+								class="link-text inline-flex items-center gap-1"
+								href="{resolve('/concept/[id]', { id: sheet.id })}?from={encodeURIComponent(
+									conceptId
+								)}"
+							>
+								{#if readIds.has(sheet.id)}
+									<Icon paths={UI_ICONS.check} class="size-4 text-success" />
+								{/if}
+								{@html renderInline(sheet.title)}
+								{#if readIds.has(sheet.id)}<span class="sr-only">{t.prerequisiteRead}</span>{/if}
+							</a>
+						{/each}
+					</nav>
 				{/if}
 				{#if profileId && (acquired || assessment.failed || session.childView?.testing)}
 					<div class="flex flex-wrap items-center gap-3 pt-1">
