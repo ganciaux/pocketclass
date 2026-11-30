@@ -24,6 +24,10 @@
 						meta.content = bar;
 					});
 				}
+				var size = localStorage.getItem('pocketclass.textSize');
+				if (size === 'large' || size === 'xlarge') {
+					document.documentElement.dataset.textSize = size;
+				}
 			} catch (e) {}
 		</script>
 		%sveltekit.head%

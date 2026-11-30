@@ -5,6 +5,9 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
 
 ## Ce qui est fait
 
+- **Taille du texte** (2026-11-30) : Normal · Grand · Très grand pour toute l'app, dans « Mon
+  profil » (carte « Affichage ») et avec le bouton « Aa » de « L'essentiel » sur chaque fiche ;
+  retenue sur l'appareil.
 - **JSON refusé** (2026-11-27) : bouton « Copier les erreurs pour l'IA » sous les erreurs
   (message prêt à coller dans la même conversation) ; une feuille de carte mentale un peu longue
   passe (60 caractères demandés, 90 acceptés).

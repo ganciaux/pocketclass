@@ -378,7 +378,13 @@ export const fr = {
 	theme: {
 		title: 'Affichage',
 		choice: { auto: 'Auto', light: 'Clair', dark: 'Sombre' },
-		help: 'Auto suit le réglage du téléphone. Le choix est retenu sur cet appareil.'
+		help: 'Auto suit le réglage du téléphone. Le choix est retenu sur cet appareil.',
+		/** « Taille du texte » (whole app): « Mon profil » and the sheet's « Aa » button. */
+		textSizeTitle: 'Taille du texte',
+		textSize: { normal: 'Normal', large: 'Grand', xlarge: 'Très grand' },
+		textSizeHelp: 'Agrandit toute l’application. Aussi avec le bouton « Aa » des fiches.',
+		textSizeNext: (current: string, next: string) =>
+			`Taille du texte : ${current}. Passer à ${next}`
 	},
 	/** The child's « Aujourd'hui » card on the home page. */
 	today: {

@@ -8,6 +8,7 @@
 	import { fr } from '#lib/i18n/fr.ts';
 	import { readPreference, writePreference } from '#lib/preferences.ts';
 	import { renderInline, renderMarkdown, renderStatement } from '#lib/render/markdown.ts';
+	import { nextTextSize, textSize } from '#lib/textSize.svelte.ts';
 	import type { Figure } from '#lib/schemas/figure.ts';
 	import type { KeyPoint, SheetDoc } from '#lib/schemas/sheet.ts';
 
@@ -51,6 +52,14 @@
 		writePreference('sheetView', on ? 'summary' : 'details');
 	}
 	const showsSummary = (s: number) => sectionView[s] ?? summaryView;
+
+	/** « Aa »: the current text size and the one a tap gives. */
+	const sizeLabel = $derived(
+		fr.theme.textSizeNext(
+			fr.theme.textSize[textSize.current],
+			fr.theme.textSize[nextTextSize(textSize.current)]
+		)
+	);
 	const hasSummary = $derived(sheet.sections.some((section) => section.summary));
 
 	/** Key point number (1-based) shown as a badge next to each section. */
@@ -84,6 +93,15 @@
 				<Icon paths={UI_ICONS.bookmark} class="size-5 text-primary" />
 				{t.keyPoints}
 			</h2>
+			<!-- « Aa »: the app's text size, one step bigger per tap, back to normal after the biggest. -->
+			<button
+				class="btn btn-square btn-ghost btn-sm relative shrink-0 font-bold after:absolute after:-inset-1.5"
+				aria-label={sizeLabel}
+				title={sizeLabel}
+				onclick={() => textSize.set(nextTextSize(textSize.current))}
+			>
+				<span aria-hidden="true"><span class="text-sm">A</span><span class="text-lg">a</span></span>
+			</button>
 			{#if hasSummary}{@render viewToggle(summaryView, setSummaryView)}{/if}
 		</div>
 		<ol class="flex flex-col gap-2">

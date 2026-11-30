@@ -135,6 +135,15 @@ header.navbar {
 		--root-bg: var(--color-base-200);
 	}
 
+	/* « Taille du texte » (`textSize.svelte.ts`, applied early by `app.html`): everything is in
+	   rem, so text, buttons and spacing grow together. */
+	:root[data-text-size='large'] {
+		font-size: 112.5%;
+	}
+	:root[data-text-size='xlarge'] {
+		font-size: 125%;
+	}
+
 	body {
 		line-height: 1.5;
 		-webkit-text-size-adjust: 100%;
