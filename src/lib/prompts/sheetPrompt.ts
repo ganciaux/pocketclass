@@ -125,13 +125,19 @@ ${training ? TRAINING_EXERCISES : SCHOOL_EXERCISES}Types possibles :
   - "paper" : "instruction", "answer" et "answerFormat" ("number", "fraction", "text" ou "none") facultatifs.
 - "assessment" (facultatif) : "type" ("test" ou "brevet"), "draw.perKeyPoint", "exerciseIds" (ids d'exercices de la fiche), "paper" ({ "instruction", "rubric": [{ "keyPoint", "criterion" }] }).
 - Limites vérifiées à l'import (un dépassement fait refuser le JSON) : "summary" 1 à 5 puces de 200 caractères au plus ; "tags" 30 caractères au plus chacun, 10 au maximum ; "keyPoints" 8 au maximum ; chaque point-clé n'a qu'une branche dans "mindMap" (8 au maximum) ; "perKeyPoint" de 1 à 15 ; deux éléments d'une même liste (identifiants, mauvaises réponses, catégories) ne sont jamais identiques ; un champ de texte n'est jamais vide.
-- Relis le JSON : chaque réponse est définitive, sans hésitation ni correction (jamais « x -> non, y »). La suite « -> » est refusée à l'import dans les réponses ("answer", "answers", trous [[ ]]) et dans les choix proposés ("distractors") : pour une flèche, écris « → » ou un mot (« donne », « devient »).
+- Relis le JSON : chaque réponse est définitive, sans hésitation ni correction (jamais « x -> non, y »). La suite « -> » est refusée à l'import dans les réponses ("answer", "answers", trous [[ ]]) et dans les choix proposés ("distractors") : « → » aussi : hors du code, écris un mot (« donne », « devient »). Dans un bloc de code ou un diagramme, les flèches restent permises.
 - Si quelque chose est incertain, ajoute une phrase dans "warnings" (tableau de textes) au lieu de l'inventer. "warnings" se place à la racine du JSON, à côté de "format", jamais dans une fiche ni dans un chapitre (il y serait ignoré).`;
 
 /**
  * The generators of the grade: the app makes a new question at each draw (answer checked by the
  * app). Nothing when the grade has none.
  */
+const GENERATOR_EXAMPLE_SCHOOL =
+	'{ "id": "gen-convert", "usage": "practice", "keyPoint": "kp-…", "difficulty": 2, "type": "generator", "generator": "units.length", "params": { "units": ["km", "m"] } }';
+/** UML generators draw their own classes: the domain closest to the course's examples. */
+const GENERATOR_EXAMPLE_TRAINING =
+	'{ "id": "gen-relations", "usage": "practice", "keyPoint": "kp-…", "difficulty": 2, "type": "generator", "generator": "uml.relation", "params": { "domain": "shop", "relations": ["association", "aggregation", "composition"] } } ; choisis le "domain" le plus proche des exemples du cours et, dans "relations", celles que le point-clé enseigne';
+
 function generatorRules(grade: string): string {
 	const generators = generatorsForGrade(grade);
 	if (generators.length === 0) return '';
@@ -139,7 +145,7 @@ function generatorRules(grade: string): string {
 		.map((g) => `  - "${g.id}" : ${g.label}${g.params ? ` ; "params" : ${g.params}` : ''}`)
 		.join('\n');
 	return `
-- Exercices générés ("type": "generator") : l'application fabrique une nouvelle question à chaque tirage et vérifie la réponse elle-même. Champs : "generator" (un nom de la liste ci-dessous, aucun autre), "difficulty" (1 à 3, voir la liste), "params" (facultatif). Pour chaque point-clé qui s'y prête (calculs, conversions, équations…), ajoute 1 ou 2 générateurs en "practice", en plus des exercices écrits ; n'en mets aucun si rien ne correspond. Ils servent aussi au contrôle : chaque nouvel essai a des questions neuves. Pas de "explanation" pour eux (l'application l'écrit). Exemple : { "id": "gen-convert", "usage": "practice", "keyPoint": "kp-…", "difficulty": 2, "type": "generator", "generator": "units.length", "params": { "units": ["km", "m"] } }. Générateurs disponibles :
+- Exercices générés ("type": "generator") : l'application fabrique une nouvelle question à chaque tirage et vérifie la réponse elle-même. Champs : "generator" (un nom de la liste ci-dessous, aucun autre), "difficulty" (1 à 3, voir la liste), "params" (facultatif). Pour chaque point-clé qui s'y prête (${isTraining(grade) ? 'relations entre classes, passage du diagramme au code, multiplicités' : 'calculs, conversions, équations…'}), ajoute 1 ou 2 générateurs en "practice", en plus des exercices écrits ; n'en mets aucun si rien ne correspond. Ils servent aussi au contrôle : chaque nouvel essai a des questions neuves. Pas de "explanation" pour eux (l'application l'écrit). Exemple : ${isTraining(grade) ? GENERATOR_EXAMPLE_TRAINING : GENERATOR_EXAMPLE_SCHOOL}. Générateurs disponibles :
 ${list}`;
 }
 

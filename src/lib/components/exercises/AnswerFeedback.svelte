@@ -26,11 +26,14 @@
 	{#if list.length > 0}
 		<div>
 			<span class="text-sm font-bold">{label} :</span>
-			{#if list.length === 1}
+			{#if list.length === 1 && list[0].includes('```')}
+				<!-- A block answer (code, a diagram): drawn under its label. -->
+				<div class="prose mt-1 max-w-full overflow-x-auto">{@html renderStatement(list[0])}</div>
+			{:else if list.length === 1}
 				<span>{@html renderInline(list[0])}</span>
 			{:else}
 				<ul class="mt-1 flex flex-col gap-0.5">
-					{#each list as line, i (i)}<li>{@html renderInline(line)}</li>{/each}
+					{#each list as line, i (i)}<li>{@html renderStatement(line)}</li>{/each}
 				</ul>
 			{/if}
 		</div>

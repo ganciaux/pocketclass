@@ -146,6 +146,20 @@ describe('sheetSchema', () => {
 		expect(errors).toContain("« suis -> non, j'oublie » contient « -> »");
 	});
 
+	it('accepts arrows inside code: a diagram or a lambda as an answer', () => {
+		const data = minimalSheet();
+		data.exercises.push({
+			usage: 'practice',
+			keyPoint: 'kp-add',
+			id: 'q',
+			type: 'mcq',
+			question: 'Quel diagramme ?',
+			answer: '```mermaid\nclassDiagram\n  Order --> Customer\n```',
+			distractors: ['`(x) => x`', '`a->b` en C', 'aucun']
+		} as never);
+		expect(errorsOf(data)).toEqual([]);
+	});
+
 	it('rejects an MCQ whose options repeat, and twin categories', () => {
 		const base = { usage: 'practice', keyPoint: 'kp-add', type: 'mcq', question: 'Q' };
 		const withMcq = (answer: string, distractors: string[]) => {

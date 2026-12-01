@@ -5,6 +5,11 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
 
 ## Ce qui est fait
 
+- **Générateurs UML** (2026-12-01, Formation) : relation lue sur un diagramme ou dans du code
+  TypeScript, « quel diagramme / quel code correspond ? » avec schémas et extraits en choix,
+  multiplicités, vrai / faux ; domaines boutique, bibliothèque, voyage. Le prompt interdit la
+  syntaxe Mermaid en texte (à refaire : « Mettre à jour avec l'IA » sur les chapitres UML déjà
+  importés).
 - **Prompt et liens entre fiches** (2026-11-30) : règles « -> », place de "warnings" et marques
   Mermaid ; « Fil rouge des exemples » sur la matière, repris par chaque prompt ; « À lire avant »
   sous le titre d'une fiche (cochées si lues) avec « Revenir à … » sur la fiche ouverte. Mis de

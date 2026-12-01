@@ -236,8 +236,10 @@ describe('prompts', () => {
 			expect(prompt).not.toContain('fiches de révision');
 		});
 
-		it('offers no maths generator', () => {
-			expect(sheetPrompt(training)).not.toContain('Exercices générés');
+		it('offers the UML generators, no maths one', () => {
+			const prompt = sheetPrompt(training);
+			expect(prompt).toContain('"uml.diagramToCode"');
+			expect(prompt).not.toContain('"fractions.add"');
 		});
 
 		it('cuts a course from documents, not from an exercise book', () => {

@@ -1,3 +1,4 @@
+import { generatorById } from '#lib/generators/catalog.ts';
 import type { PlayableExercise } from './answers.ts';
 import { generatedDraw, type GeneratorExercise, type PracticeSet } from './generated.ts';
 import { shuffle, type Random } from './series.ts';
@@ -38,9 +39,13 @@ export function challengeQueue<E extends { id: string }>(pool: E[], random: Rand
 	};
 }
 
+/** Generators whose questions read in a few seconds (not code or diagrams as choices). */
+const quickGenerators = (set: PracticeSet) =>
+	set.generators.filter((g) => generatorById(g.generator)?.quick !== false);
+
 /** Enough to play: a generator (endless questions), or enough quick written exercises. */
 export const canChallenge = (set: PracticeSet) =>
-	set.generators.length > 0 || challengePool(set.written).length >= CHALLENGE_MIN_EXERCISES;
+	quickGenerators(set).length > 0 || challengePool(set.written).length >= CHALLENGE_MIN_EXERCISES;
 
 /**
  * The challenge's questions: quick written exercises and generators in the queue; each time a
@@ -48,7 +53,7 @@ export const canChallenge = (set: PracticeSet) =>
  */
 export function challengeDraw(set: PracticeSet, random: Random = Math.random) {
 	const queue = challengeQueue<PlayableExercise | GeneratorExercise>(
-		[...challengePool(set.written), ...set.generators],
+		[...challengePool(set.written), ...quickGenerators(set)],
 		random
 	);
 	const draw = generatedDraw(random);

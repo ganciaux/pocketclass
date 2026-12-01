@@ -53,6 +53,11 @@
 			"maxLength": 60000,
 			"pattern": "^data:image\\/(webp|jpeg|png);base64,"
 		},
+		"exampleDomain": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 200
+		},
 		"chapters": {
 			"type": "array",
 			"items": {

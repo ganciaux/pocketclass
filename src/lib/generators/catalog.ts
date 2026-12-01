@@ -3,6 +3,7 @@ import { algebraGenerators } from './algebra.ts';
 import { calculationGenerators } from './calculation.ts';
 import { geometryGenerators } from './geometry.ts';
 import type { Generator } from './types.ts';
+import { umlGenerators } from './uml.ts';
 import { unitsGenerators } from './units.ts';
 
 /** Every generator a sheet may name, by id. */
@@ -10,7 +11,8 @@ export const GENERATORS: readonly Generator[] = [
 	...calculationGenerators,
 	...algebraGenerators,
 	...geometryGenerators,
-	...unitsGenerators
+	...unitsGenerators,
+	...umlGenerators
 ];
 
 const byId = new Map(GENERATORS.map((g) => [g.id, g]));

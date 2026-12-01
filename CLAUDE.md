@@ -424,7 +424,7 @@ made.
   `calculation` / `mcq` / `true_false` with its answer and explanation. Pure module
   `src/lib/generators/` (`catalog.ts` registry, one file per family: `calculation.ts`,
   `algebra.ts`, `geometry.ts`, `units.ts`; `random.ts` with `seeded()` for tests, `format.ts`).
-  25 generators; each is tested over 300 draws × 3 difficulties (schema-valid, answer accepted
+  25 generators (31 with the UML ones, 2026-12-01); each is tested over 300 draws × 3 difficulties (schema-valid, answer accepted
   by `checkAnswer`, 4 distinct MCQ options, no exponent notation) plus recomputation tests.
   Numbers: French decimals, exact comma shifts with `scaled(digits, exp)`; KaTeX `3{,}5`;
   with π or a root the statement asks for a value rounded to the tenth. Expanding /
@@ -940,6 +940,25 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   block (inline code included) and asks for the UML drawing in words (« losange plein du côté du
   tout ») or a small diagram; leaves, cards, pairs, items, choices and answers hold words only.
   Existing sheets: « Mettre à jour avec l'IA ».
+
+- 2026-12-01 — **UML generators** (user's choices: TypeScript, the course's relation rules,
+  code and diagrams as choices at once). `generators/uml.ts`, family `uml`, grade « Formation »
+  (the first generators of that level; the prompt's example and wording follow the level):
+  `uml.relation` (drawn diagram → relation), `uml.codeRelation` (TypeScript → relation),
+  `uml.codeToDiagram` / `uml.diagramToCode` (four diagrams / four snippets as choices),
+  `uml.multiplicity` (field type ↔ 1, 0..1, _, 1.._ as `[T, ...T[]]` at difficulty 3),
+  `uml.facts` (true / false: lifecycle, field, substitution). The app writes the Mermaid and the
+  code, so both are valid (every diagram drawn checked in the browser) and the answer is sure.
+  Classes come from small domains (`shop` by default — the course's thread —, `library`,
+  `travel`; params `domain`, `relations`), never random pairs. Rules as taught: association =
+  a field kept, dependency = a parameter, composition = the whole creates its parts (`new` in
+  it), aggregation = parts received, inheritance `extends`, realization `implements`;
+  explanations name the UML drawing, never the Mermaid arrows. Distractors are the usual
+  confusions. `Generator.quick: false` keeps the code / diagram choices out of the 60 s
+  challenge. Choices and the correction render a block (code, diagram) when a label holds a
+  fence (`ChoiceExercise`, `AnswerFeedback`); a diagram choice sits on paper (thin lines on a
+  red / green button were lost). The import's « -> » check now skips code (fenced or inline):
+  an arrow there is a diagram or a lambda; the prompt no longer suggests « → » (refused too).
 
 ## Firestore model
 

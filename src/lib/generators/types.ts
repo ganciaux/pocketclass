@@ -28,7 +28,7 @@ export type Generated =
 	| { type: 'mcq'; question: string; answer: string; distractors: string[]; explanation: string }
 	| { type: 'true_false'; statement: string; answer: boolean; explanation: string };
 
-export const FAMILIES = ['calculation', 'algebra', 'geometry', 'units'] as const;
+export const FAMILIES = ['calculation', 'algebra', 'geometry', 'units', 'uml'] as const;
 export type Family = (typeof FAMILIES)[number];
 
 export interface Generator {
@@ -41,5 +41,7 @@ export interface Generator {
 	label: string;
 	/** For the AI prompt (French): accepted params, if any. */
 	params?: string;
+	/** false: too long to read for the 60 s challenge (code or diagrams as choices). */
+	quick?: false;
 	generate: (random: Random, input: GeneratorInput) => Generated;
 }

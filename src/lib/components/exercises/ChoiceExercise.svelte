@@ -1,11 +1,12 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
 	import { UI_ICONS } from '#lib/binder/icons.ts';
-	import { renderInline } from '#lib/render/markdown.ts';
+	import { renderStatement } from '#lib/render/markdown.ts';
 
 	/**
 	 * Buttons to pick one answer (mcq, true / false): tapping answers at once. Once answered, the
-	 * right choice turns green and a wrong pick red.
+	 * right choice turns green and a wrong pick red. A choice may be a block (code or a diagram,
+	 * e.g. « quel code correspond à ce diagramme ? »): it is then drawn full width.
 	 */
 	let {
 		choices,
@@ -41,7 +42,15 @@
 			disabled={picked !== null && !isAnswer && !isWrongPick}
 			onclick={() => pick(choice.value)}
 		>
-			<span class="flex-1">{@html renderInline(choice.label)}</span>
+			{#if choice.label.includes('```')}
+				<span
+					class="prose block min-w-0 flex-1 overflow-x-auto [&_.diagram]:rounded-box [&_.diagram]:bg-base-100 [&_.diagram]:p-2 [&_.diagram]:text-base-content [&_pre]:text-base-content"
+				>
+					{@html renderStatement(choice.label)}
+				</span>
+			{:else}
+				<span class="flex-1">{@html renderStatement(choice.label)}</span>
+			{/if}
 			{#if isAnswer}<Icon paths={UI_ICONS.check} />{/if}
 			{#if isWrongPick}<Icon paths={UI_ICONS.x} />{/if}
 		</button>
