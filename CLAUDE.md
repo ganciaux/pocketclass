@@ -933,6 +933,14 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   (a prerequisite's own prerequisite points back to it, not to the first sheet). No links inside
   the text (set aside: more rules for the AI and an import check).
 
+- 2026-12-01 — **Mermaid is drawn, never taught** (user's report: in a UML course the AI wrote
+  the Mermaid arrows as text — `Animal <|-- Dog` in pairs, cards, mind map leaves, choices,
+  explanations: 25 places in 2 chapters — and the learner had to translate them; every fenced
+  diagram itself drew fine). The Formation prompt now forbids Mermaid syntax outside a fenced
+  block (inline code included) and asks for the UML drawing in words (« losange plein du côté du
+  tout ») or a small diagram; leaves, cards, pairs, items, choices and answers hold words only.
+  Existing sheets: « Mettre à jour avec l'IA ».
+
 ## Firestore model
 
 ```

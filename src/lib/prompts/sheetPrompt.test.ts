@@ -342,4 +342,11 @@ describe('update prompt', () => {
 		expect(coursePrompt({ ...course, grade: 'Formation' })).toContain('« Fil rouge : … »');
 		expect(sheetPrompt(ctx)).not.toContain('Fil rouge');
 	});
+
+	it('never lets the AI teach the Mermaid syntax as text', () => {
+		const training = sheetPrompt({ ...ctx, grade: 'Formation' });
+		expect(training).toContain("Mermaid n'est qu'un outil de dessin");
+		expect(training).toContain('« losange plein du côté du tout »');
+		expect(sheetPrompt(ctx)).not.toContain('Mermaid');
+	});
 });
