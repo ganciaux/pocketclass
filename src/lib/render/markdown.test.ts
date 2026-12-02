@@ -69,6 +69,21 @@ describe('code', () => {
 		}
 	});
 
+	it('colours French pseudo-code, accented keywords included', () => {
+		const code = 'tant que n > 0 faire\n  écrire "fini" // fin\n  répéter x ← vrai\nfin si';
+		for (const lang of ['pseudocode', 'pseudo-code', 'algo']) {
+			const dom = toDom(renderMarkdown(fence(lang, code)));
+			const keywords = [...dom.querySelectorAll('.hljs-keyword')].map((k) => k.textContent);
+			expect(keywords).toEqual(['tant que', 'faire', 'écrire', 'répéter', 'fin', 'si']);
+			expect(dom.querySelector('.hljs-literal')?.textContent).toBe('vrai');
+			expect(dom.querySelector('.hljs-comment')?.textContent).toBe('// fin');
+			expect(dom.querySelector('.hljs-string')?.textContent).toBe('"fini"');
+		}
+		// A keyword inside a word is not one: « sinusoïde », « finir ».
+		const dom = toDom(renderMarkdown(fence('pseudocode', 'sinusoïde finir')));
+		expect(dom.querySelector('.hljs-keyword')).toBeNull();
+	});
+
 	it('shows an unknown language as plain text, escaped', () => {
 		const dom = toDom(renderMarkdown(fence('cobol', '<b>a</b> & "b"')));
 		expect(dom.querySelector('code')?.textContent).toBe('<b>a</b> & "b"');

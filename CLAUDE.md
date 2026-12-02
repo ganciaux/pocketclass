@@ -960,6 +960,15 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   red / green button were lost). The import's « -> » check now skips code (fenced or inline):
   an arrow there is a diagram or a lambda; the prompt no longer suggests « → » (refused too).
 
+- 2026-12-02 — **Pseudo-code blocks** (user's request: often more useful than one technology).
+  Any fence language was already rendered (unknown = plain text); the limit was the prompt's
+  closed list. `render/pseudocode.ts`: a small highlight.js language (```pseudocode, aliases
+  `pseudo-code`, `pseudo`, `algo`) for French algorithms — keywords with Unicode word boundaries
+  (« tant que », « jusqu'à », « répéter »; never inside « sinusoïde »), `vrai` / `faux`, `←`,
+  `//` and `#` comments. The prompt offers it when the idea matters more than the language, in
+  its own rule (when to use it, fixed conventions matching the highlighted keywords).
+
+
 ## Firestore model
 
 ```

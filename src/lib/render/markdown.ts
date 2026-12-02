@@ -14,6 +14,7 @@ import xml from 'highlight.js/lib/languages/xml';
 import yaml from 'highlight.js/lib/languages/yaml';
 import katex from 'katex';
 import { marked } from 'marked';
+import { pseudocode } from './pseudocode.ts';
 
 /**
  * Renders sheet content (Markdown + KaTeX) to SAFE HTML.
@@ -35,6 +36,7 @@ for (const [name, language] of Object.entries({
 	java,
 	javascript,
 	json,
+	pseudocode,
 	python,
 	sql,
 	typescript,
