@@ -99,7 +99,7 @@
 				subjectHref={resolve('/subject/[id]', { id: chapter.subjectId })}
 			>
 				{#snippet action()}
-					{#if !asChild && session.isAdmin}
+					{#if session.isAdmin && (!asChild || session.ownSpace)}
 						<a
 							class="btn btn-soft btn-primary btn-sm"
 							href={resolve('/parent/chapters/[id]', { id: chapter.id })}

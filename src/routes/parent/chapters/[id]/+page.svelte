@@ -30,7 +30,12 @@
 	import { saveOrder, setArchived } from '#lib/data/catalogEdit.ts';
 	import { importSheets } from '#lib/data/importSheets.ts';
 	import { live } from '#lib/data/live.svelte.ts';
-	import type { Chapter, ConceptRecord, WithId } from '#lib/data/types.ts';
+	import {
+		TRAINING_GRADE,
+		type Chapter,
+		type ConceptRecord,
+		type WithId
+	} from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { reorder, row } from '#lib/motion.ts';
 	import type { ImportPlan } from '#lib/import/sheetPlan.ts';
@@ -187,11 +192,15 @@
 					subjectHref={resolve('/parent/subjects/[id]', { id: chapter.subjectId })}
 				>
 					{#snippet action()}
+						{@const training = subjectLive.data?.grade === TRAINING_GRADE}
 						<a
 							class="btn btn-soft btn-primary btn-sm"
 							href={resolve('/chapter/[id]', { id: chapter.id })}
+							onclick={() => (training ? session.startOwnSpace() : session.stopOwnSpace())}
 						>
-							<Icon paths={UI_ICONS.eye} class="size-4" />{t.view}
+							<Icon paths={training ? UI_ICONS.book : UI_ICONS.eye} class="size-4" />{training
+								? t.follow
+								: t.view}
 						</a>
 					{/snippet}
 				</ChapterHeader>

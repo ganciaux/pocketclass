@@ -69,7 +69,7 @@
 						points={asChild ? (pointsBySubject(content.progress).get(subject.id) ?? 0) : 0}
 					>
 						{#snippet action()}
-							{#if !asChild && session.isAdmin}
+							{#if session.isAdmin && (!asChild || session.ownSpace)}
 								<a
 									class="btn btn-soft btn-primary btn-sm"
 									href={resolve('/parent/subjects/[id]', { id: subject.id })}

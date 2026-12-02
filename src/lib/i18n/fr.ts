@@ -759,6 +759,8 @@ export const fr = {
 		help: "Une matière par niveau (ex. Maths 3e). Chaque enfant voit les matières de son niveau ; tu peux lui en ajouter d'autres depuis son profil.",
 		back: 'Gérer les classeurs',
 		view: "Voir comme l'enfant",
+		/** A « Formation » subject: the parent follows the course in « Mon espace ». */
+		follow: 'Suivre le cours',
 		newSubject: 'Nouvelle matière',
 		subjectName: 'Nom',
 		subjectPlaceholder: 'Ex. : Mathématiques',

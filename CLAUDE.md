@@ -968,6 +968,11 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   `//` and `#` comments. The prompt offers it when the idea matters more than the language, in
   its own rule (when to use it, fixed conventions matching the highlighted keywords).
 
+- 2026-12-02 — **« Suivre le cours »** (user's request: the parent takes part in the course).
+  On a « Formation » subject or chapter, the parent header's switch reads « Suivre le cours »
+  (book icon) and opens the page in « Mon espace » (`startOwnSpace`, real progress); a school
+  subject keeps « Voir comme l'enfant » (eye) and leaves « Mon espace » first. In « Mon espace »
+  the child pages keep « Gérer » for the parent (only a test as a child hides it).
 
 ## Firestore model
 
