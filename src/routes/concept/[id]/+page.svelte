@@ -11,6 +11,7 @@
 	} from '#lib/data/sectionImages.ts';
 	import RevisionHourglass from '#lib/components/RevisionHourglass.svelte';
 	import ExportButton from '#lib/components/ExportButton.svelte';
+	import NextSheetLink from '#lib/components/NextSheetLink.svelte';
 	import { exportSheet } from '#lib/data/catalogExport.ts';
 	import { exportFileName } from '#lib/import/catalogExport.ts';
 	import {
@@ -328,18 +329,12 @@
 								{t.markUnread}
 							</button>
 						{/if}
-						{#if place?.next}
-							<a
-								class="btn btn-soft btn-primary h-auto min-h-12 flex-col gap-0 py-1"
-								href={resolve('/concept/[id]', { id: place.next.id })}
-							>
-								<span class="flex items-center gap-1.5">
-									{t.nextSheet}<Icon paths={UI_ICONS.chevronRight} class="size-4" />
-								</span>
-								<small class="max-w-56 truncate font-normal opacity-80">
-									{@html renderInline(place.next.title)}
-								</small>
-							</a>
+						{#if session.familyId}
+							<NextSheetLink
+								familyId={session.familyId}
+								chapterId={concept.chapterId}
+								sheetId={concept.id}
+							/>
 						{/if}
 					</div>
 				</div>

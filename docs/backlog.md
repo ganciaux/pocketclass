@@ -119,6 +119,9 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
   ajouter une fiche, mettre à jour tout le chapitre ou une fiche ; le prompt contient la version
   actuelle (sans images ni PDF, qui restent en place) et demande les mêmes identifiants. Lien
   depuis la fiche (parent). Coller la réponse dans la même carte, aperçu, enregistrer.
+- **« Fiche suivante » en fin de partie (2026-12-02)** : à la fin d'une série, d'un défi ou
+  d'un contrôle, sous « Retour à la fiche », la fiche suivante du chapitre (rien après la
+  dernière), comme sur la page de la fiche.
 - **Ce que l'enfant a répondu (2026-11-29)** : « Ta réponse » dans la correction du contrôle
   et du contrôle général ; chaque activité garde ses réponses fausses (question, réponse,
   bonne réponse), à ouvrir sous sa ligne dans l'historique (enfant et parent), pour les

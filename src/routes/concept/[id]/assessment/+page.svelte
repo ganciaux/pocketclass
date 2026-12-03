@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NextSheetLink from '#lib/components/NextSheetLink.svelte';
 	import { session } from '#lib/auth.svelte.ts';
 	import { UI_ICONS } from '#lib/binder/icons.ts';
 	import AcquiredStamp from '#lib/components/AcquiredStamp.svelte';
@@ -196,6 +197,13 @@
 									>
 										{t.backToSheet}
 									</a>
+									{#if session.familyId}
+										<NextSheetLink
+											familyId={session.familyId}
+											chapterId={concept.chapterId}
+											sheetId={concept.id}
+										/>
+									{/if}
 								</div>
 							</div>
 						</section>

@@ -6,6 +6,7 @@
 	import RevisionHourglass from '#lib/components/RevisionHourglass.svelte';
 	import ExercisePlayer from '#lib/components/exercises/ExercisePlayer.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import NextSheetLink from '#lib/components/NextSheetLink.svelte';
 	import LoadState from '#lib/components/LoadState.svelte';
 	import { watchConcept } from '#lib/data/catalog.ts';
 	import { live } from '#lib/data/live.svelte.ts';
@@ -148,6 +149,13 @@
 									>
 										{t.backToSheet}
 									</a>
+									{#if session.familyId}
+										<NextSheetLink
+											familyId={session.familyId}
+											chapterId={concept.chapterId}
+											sheetId={concept.id}
+										/>
+									{/if}
 								</div>
 							</div>
 						</section>

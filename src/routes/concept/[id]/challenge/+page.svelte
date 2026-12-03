@@ -1,4 +1,5 @@
 <script lang="ts">
+	import NextSheetLink from '#lib/components/NextSheetLink.svelte';
 	import { onDestroy } from 'svelte';
 	import { session } from '#lib/auth.svelte.ts';
 	import PlayerHeader from '#lib/components/PlayerHeader.svelte';
@@ -195,6 +196,13 @@
 									>
 										{fr.practice.backToSheet}
 									</a>
+									{#if session.familyId}
+										<NextSheetLink
+											familyId={session.familyId}
+											chapterId={concept.chapterId}
+											sheetId={concept.id}
+										/>
+									{/if}
 								</div>
 							</div>
 						</section>
