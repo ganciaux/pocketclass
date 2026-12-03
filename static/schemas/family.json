@@ -68,7 +68,7 @@
 					"exampleDomain": {
 						"type": "string",
 						"minLength": 1,
-						"maxLength": 200
+						"maxLength": 1500
 					},
 					"chapters": {
 						"type": "array",

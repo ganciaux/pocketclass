@@ -227,7 +227,7 @@ export interface Subject {
 }
 
 /** Length of a subject's example domain (« fil rouge »). */
-export const EXAMPLE_DOMAIN_MAX = 200;
+export const EXAMPLE_DOMAIN_MAX = 1500;
 
 /** families/{familyId}/chapters/{chapterId}: a folder of sheets inside a subject. */
 export interface Chapter {

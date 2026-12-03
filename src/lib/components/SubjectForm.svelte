@@ -146,7 +146,7 @@
 			<span class="fieldset-legend">{t.exampleDomain}</span>
 			<textarea
 				class="textarea w-full"
-				rows="2"
+				rows="5"
 				maxlength={EXAMPLE_DOMAIN_MAX}
 				placeholder={t.exampleDomainPlaceholder}
 				bind:value={exampleDomain}></textarea>

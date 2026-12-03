@@ -918,7 +918,7 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
 
 - 2026-11-30 — **« Fil rouge » of a subject** (user's feedback: one example domain kept from
   chapter to chapter makes the progression visible). Optional `exampleDomain` on the subject
-  (≤ `EXAMPLE_DOMAIN_MAX` 200, set in « Réglages de la matière », empty removes it), exported in
+  (≤ `EXAMPLE_DOMAIN_MAX` 1500 — 200 until 2026-12-03, too short for a domain with its classes —, set in « Réglages de la matière », empty removes it), exported in
   `subject@1` / `binder@1` and restored. Every prompt of the subject (sheet, course, update) adds
   « Fil rouge des exemples de cette matière : … » (`domainRule`): same classes and names across
   chapters, even in another AI conversation. Without one, an adult course (« Formation ») keeps
