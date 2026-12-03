@@ -227,6 +227,20 @@ describe('prompts', () => {
 			expect(sheetPrompt(ctx)).not.toContain('"prerequisites" : les identifiants');
 		});
 
+		it('asks fair choices, explained terms and a final self-check', () => {
+			const prompt = sheetPrompt(training);
+			for (const rule of [
+				'ne se reconnaît pas à sa forme',
+				'propres à la notion',
+				'est expliqué dans une partie',
+				'produis moins de fiches',
+				'Avant de répondre, vérifie pour chaque fiche'
+			]) {
+				expect(prompt).toContain(rule);
+				expect(sheetPrompt(ctx)).not.toContain(rule);
+			}
+		});
+
 		it('builds each chapter of a course as a path, from the basics up', () => {
 			const prompt = coursePrompt({ ...course, subject: 'Sécurité', grade: 'Formation' });
 			expect(prompt).toContain('Tu prépares des fiches de cours');

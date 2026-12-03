@@ -974,6 +974,13 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   subject keeps « Voir comme l'enfant » (eye) and leaves « Mon espace » first. In « Mon espace »
   the child pages keep « Gérer » for the parent (only a test as a child hides it).
 
+- 2026-12-03 — **Stricter « Formation » prompt** (user's rules from reviewing AI courses): an MCQ
+  answer must not stand out by its form (length within 20 %, same build, no « car… »), distractors
+  are real developer mistakes; key points specific to the notion; every term used in a title,
+  card, leaf or exercise is explained in a section; fewer sheets rather than less detail (the rest
+  listed in `warnings`); `prerequisites` only when a notion is reused, named in the text; 4–6
+  sections (was 3–6); a final self-check list. School prompts unchanged.
+
 ## Firestore model
 
 ```
