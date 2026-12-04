@@ -355,8 +355,20 @@ describe('update prompt', () => {
 		expect(sheetPrompt({ ...ctx, exampleDomain })).toContain(rule);
 		expect(coursePrompt({ ...course, exampleDomain })).toContain(rule);
 		// Without one: an adult course keeps one domain and names it; a school sheet says nothing.
-		expect(coursePrompt({ ...course, grade: 'Formation' })).toContain('« Fil rouge : … »');
+		const adult = coursePrompt({ ...course, grade: 'Formation' });
+		expect(adult).toContain('propre à la matière ou au cours joint');
+		expect(adult).toContain('« Fil rouge : … »');
+		expect(adult).not.toContain('boutique en ligne');
 		expect(sheetPrompt(ctx)).not.toContain('Fil rouge');
+	});
+
+	it('keeps every name the same everywhere, code names exact', () => {
+		expect(sheetPrompt(ctx)).toContain('Cohérence des noms');
+		const training = sheetPrompt({ ...ctx, grade: 'Formation' });
+		expect(training).toContain('Cohérence des noms');
+		expect(training).toContain('Noms du code exacts');
+		expect(training).toContain('« participant c as c : Checkout »');
+		expect(sheetPrompt(ctx)).not.toContain('Noms du code exacts');
 	});
 
 	it('never lets the AI teach the Mermaid syntax as text', () => {

@@ -980,6 +980,14 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   card, leaf or exercise is explained in a section; fewer sheets rather than less detail (the rest
   listed in `warnings`); `prerequisites` only when a notion is reused, named in the text; 4–6
   sections (was 3–6); a final self-check list. School prompts unchanged.
+- 2026-12-04 — **Names and threads in the prompts** (user's report: « vérifie son statut » vs
+  `checkStatus()`, « une méthode de Checkout » for `confirm()`). Every level: « Cohérence des
+  noms » (one exact name per notion everywhere, no vague or contradictory labels). Formation:
+  code names exact, in backticks with their signature, never translated or paraphrased, also on
+  diagram arrows and correspondence tables; `sequenceDiagram` lifelines as UML instances
+  (`participant c as c : Checkout`, checked to parse in Mermaid 12) and messages as exact
+  signatures. Without a subject `exampleDomain`, the thread is now generic (« propre à la matière
+  ou au cours joint »), no shop example imposed.
 
 ## Firestore model
 
