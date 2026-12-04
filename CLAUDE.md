@@ -987,7 +987,18 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   diagram arrows and correspondence tables; `sequenceDiagram` lifelines as UML instances
   (`participant c as c : Checkout`, checked to parse in Mermaid 12) and messages as exact
   signatures. Without a subject `exampleDomain`, the thread is now generic (« propre à la matière
-  ou au cours joint »), no shop example imposed.
+  ou au cours joint »), no shop example imposed. Same day, after reading a generated prompt: a
+  subject's `exampleDomain` is a default, not a must (« il sert à la compréhension » : another
+  example when clearly better, never two domains in one example, the thread's names kept, new
+  objects listed in `warnings` « Nouveaux objets du fil rouge : … » so the parent updates it); the
+  sequence example follows the course (`o->>g: charge(total, card)`); a method's full signature
+  at its first mention or when parameters matter, then `confirm()`; MCQ distractors « notion
+  voisine » (not « pattern »); the final self-check adds names and MCQ answer lengths. Under such
+  a warning, the import preview (subject and chapter pages) offers « Ajouter au fil rouge : … »
+  (or « Enregistrer comme fil rouge » for a subject without one): `threadUpdate`
+  (`prompts/thread.ts`, pure) appends only the names the thread lacks (whole word, case ignored),
+  never replaces a thread the parent wrote, refuses past `EXAMPLE_DOMAIN_MAX`; `<ThreadAction>`
+  saves it (`updateSubject`, offline) through `<JsonPaste warning>`, a snippet under each warning.
 
 ## Firestore model
 

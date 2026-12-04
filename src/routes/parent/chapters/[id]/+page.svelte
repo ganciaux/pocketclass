@@ -19,6 +19,7 @@
 	import OrderActions from '#lib/components/OrderActions.svelte';
 	import { sortable } from '#lib/sortable.ts';
 	import PromptCopy from '#lib/components/PromptCopy.svelte';
+	import ThreadAction from '#lib/components/ThreadAction.svelte';
 	import {
 		watchChapter,
 		watchChaptersOf,
@@ -332,6 +333,11 @@
 							bind:value={json}
 							placeholder={ti.sheetPlaceholder}
 						>
+							{#snippet warning(text)}
+								{#if subjectLive.data}
+									<ThreadAction {familyId} subject={subjectLive.data} warning={text} />
+								{/if}
+							{/snippet}
 							{#snippet children(file)}
 								<ImportPreview
 									{familyId}

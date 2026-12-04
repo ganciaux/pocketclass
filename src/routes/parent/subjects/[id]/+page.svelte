@@ -27,6 +27,7 @@
 	import { sortable } from '#lib/sortable.ts';
 	import PromptCopy from '#lib/components/PromptCopy.svelte';
 	import SubjectForm from '#lib/components/SubjectForm.svelte';
+	import ThreadAction from '#lib/components/ThreadAction.svelte';
 	import { watchChaptersOf, watchSheetsOfSubject, watchSubject } from '#lib/data/catalog.ts';
 	import { deleteChapter, deleteSubject } from '#lib/data/catalogDelete.ts';
 	import { createChapter, saveOrder, setArchived } from '#lib/data/catalogEdit.ts';
@@ -287,6 +288,9 @@
 								bind:value={json}
 								placeholder={ti.chapterPlaceholder}
 							>
+								{#snippet warning(text)}
+									<ThreadAction {familyId} {subject} warning={text} />
+								{/snippet}
 								{#snippet children(course)}
 									{@const chapters = chaptersOf(course)}
 									{@const thin = thinChapters(chapters)}

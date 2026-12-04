@@ -874,6 +874,12 @@ export const fr = {
 		copyFixHelp:
 			"Colle ce message dans la même conversation avec l'IA : elle renverra le JSON corrigé, à coller ici.",
 		warningsTitle: "Remarques de l'IA",
+		/** Under a warning naming the subject's « fil rouge » (`threadUpdate`). */
+		threadAdd: (names: string) => `Ajouter au fil rouge : ${names}`,
+		threadSet: 'Enregistrer comme fil rouge de la matière',
+		threadDone: 'Dans le fil rouge de la matière',
+		threadTooLong:
+			'Le fil rouge dépasserait la limite : complète-le dans « Réglages de la matière ».',
 		sheetLine: (keyPoints: number, practice: number, assessment: number) =>
 			[
 				plural(keyPoints, 'point-clé', 'points-clés'),

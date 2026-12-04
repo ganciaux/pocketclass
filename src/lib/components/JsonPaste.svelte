@@ -20,6 +20,7 @@
 		placeholder,
 		label = fr.import.paste,
 		fromAi = true,
+		warning,
 		children
 	}: {
 		schema: z.ZodType<T>;
@@ -29,6 +30,8 @@
 		label?: string;
 		/** The JSON comes from the AI (offers to copy its errors back to it); false for a backup. */
 		fromAi?: boolean;
+		/** Rendered under each AI warning (e.g. a button saving the subject's « fil rouge »). */
+		warning?: Snippet<[string]>;
 		children: Snippet<[T]>;
 	} = $props();
 
@@ -99,7 +102,11 @@
 		<div class="alert alert-warning alert-soft flex-col items-start">
 			<strong>{t.warningsTitle}</strong>
 			<ul class="list-disc space-y-1 pl-5">
-				{#each parsed.data.warnings as warning, i (i)}<li>{warning}</li>{/each}
+				{#each parsed.data.warnings as text, i (i)}
+					<li>
+						{text}{#if warning}<div>{@render warning(text)}</div>{/if}
+					</li>
+				{/each}
 			</ul>
 		</div>
 	{/if}
