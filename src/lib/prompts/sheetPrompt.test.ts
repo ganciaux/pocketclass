@@ -351,9 +351,12 @@ describe('update prompt', () => {
 
 	it('gives every prompt of a subject its « fil rouge » of examples', () => {
 		const exampleDomain = 'boutique en ligne : Order, Payment, Customer';
-		const rule = `Fil rouge des exemples de cette matière : ${exampleDomain}.`;
+		const rule = `Fil rouge de cette matière : ${exampleDomain}. Il sert à la compréhension`;
 		expect(sheetPrompt({ ...ctx, exampleDomain })).toContain(rule);
 		expect(coursePrompt({ ...course, exampleDomain })).toContain(rule);
+		expect(sheetPrompt({ ...ctx, exampleDomain })).toContain(
+			'« Nouveaux objets du fil rouge : … »'
+		);
 		// Without one: an adult course keeps one domain and names it; a school sheet says nothing.
 		const adult = coursePrompt({ ...course, grade: 'Formation' });
 		expect(adult).toContain('propre à la matière ou au cours joint');
@@ -367,7 +370,9 @@ describe('update prompt', () => {
 		const training = sheetPrompt({ ...ctx, grade: 'Formation' });
 		expect(training).toContain('Cohérence des noms');
 		expect(training).toContain('Noms du code exacts');
-		expect(training).toContain('« participant c as c : Checkout »');
+		expect(training).toContain('« participant o as o : Order »');
+		expect(training).toContain('les mêmes noms de classes et de méthodes');
+		expect(sheetPrompt(ctx)).not.toContain('participant');
 		expect(sheetPrompt(ctx)).not.toContain('Noms du code exacts');
 	});
 
