@@ -999,6 +999,9 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   (`prompts/thread.ts`, pure) appends only the names the thread lacks (whole word, case ignored),
   never replaces a thread the parent wrote, refuses past `EXAMPLE_DOMAIN_MAX`; `<ThreadAction>`
   saves it (`updateSubject`, offline) through `<JsonPaste warning>`, a snippet under each warning.
+- 2026-12-04 — Rules tests: `hookTimeout` 60 s and `testTimeout` 30 s for the `rules` project
+  (`vite.config.ts`). A freshly started emulator took more than Vitest's 10 s to load the rules
+  in `beforeAll`, which made `npm run prod` stop before deploying.
 
 ## Firestore model
 

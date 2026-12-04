@@ -111,7 +111,11 @@ export default defineConfig({
 					environment: 'node',
 					include: ['tests/rules/**/*.test.ts'],
 					// assertSucceeds / assertFails are not Vitest `expect` assertions.
-					expect: { requireAssertions: false }
+					expect: { requireAssertions: false },
+					// A freshly started emulator can take more than 10 s to compile the rules
+					// (`initializeTestEnvironment` in beforeAll), and a cold emulator answers slowly.
+					hookTimeout: 60_000,
+					testTimeout: 30_000
 				}
 			}
 		]
