@@ -144,3 +144,105 @@ describe('diagrams', () => {
 		);
 	});
 });
+
+describe('svg drawings', () => {
+	const drawing =
+		"<svg viewBox='0 0 100 60'><title>Circuit</title><circle cx='30' cy='30' r='20' stroke='currentColor' fill='none'/><text x='60' y='35'>Pile</text></svg>";
+
+	it('draws a ```svg block as a figure, not as code', () => {
+		const dom = toDom(renderMarkdown('Le circuit :\n\n' + fence('svg', drawing)));
+		const svg = dom.querySelector('figure.drawing > svg');
+		expect(svg?.getAttribute('viewBox')).toBe('0 0 100 60');
+		expect(svg?.querySelector('circle')).not.toBeNull();
+		expect(svg?.querySelector('text')?.textContent).toBe('Pile');
+		expect(dom.querySelector('pre')).toBeNull();
+	});
+
+	it('keeps no script, handler, link, style sheet, foreign HTML nor outside file', () => {
+		const evil =
+			"<svg viewBox='0 0 10 10' onload='alert(1)'><script>alert(2)</script><style>body{display:none}</style>" +
+			"<a href='https://evil.example'><rect width='5' height='5'/></a>" +
+			"<image href='https://evil.example/x.png'/><use href='https://evil.example/s.svg#a'/>" +
+			"<foreignObject><div>html</div></foreignObject><animate attributeName='href' to='javascript:alert(3)'/>" +
+			"<rect style=\"fill:url('https://evil.example/p')\" width='1' height='1'/></svg>";
+		const html = renderMarkdown(fence('svg', evil));
+		expect(html).toContain('<svg');
+		for (const banned of [
+			'onload',
+			'script',
+			'style',
+			'evil.example',
+			'foreignObject',
+			'animate',
+			'<a',
+			'<use',
+			'<image'
+		])
+			expect(html).not.toContain(banned);
+	});
+
+	it('scales a drawing given a fixed size: viewBox from its size, size removed', () => {
+		const dom = toDom(
+			renderMarkdown(
+				fence('svg', "<svg width='200px' height='100'><rect width='10' height='10'/></svg>")
+			)
+		);
+		const svg = dom.querySelector('figure.drawing > svg');
+		expect(svg?.getAttribute('viewBox')).toBe('0 0 200 100');
+		expect(svg?.hasAttribute('width')).toBe(false);
+		expect(svg?.hasAttribute('height')).toBe(false);
+	});
+
+	it('says a block that is not one drawing cannot be shown, without its code', () => {
+		for (const source of [
+			'<rect width="1" height="1"/>',
+			'pas un dessin',
+			drawing + drawing,
+			'<svg>' + ' '.repeat(20_000) + '</svg>'
+		]) {
+			const dom = toDom(renderMarkdown(fence('svg', source)));
+			expect(dom.querySelector('svg')).toBeNull();
+			expect(dom.querySelector('pre')).toBeNull();
+			expect(dom.querySelector('.drawing-error')).not.toBeNull();
+		}
+	});
+
+	it('drops a raw <svg> written in the text: drawings only come from a block', () => {
+		const html = renderMarkdown('Avant ' + drawing + ' après');
+		expect(html).not.toContain('<svg');
+		expect(html).not.toContain('Pile');
+		expect(html).toContain('Avant');
+	});
+
+	it('still draws the formulas KaTeX builds with SVG', () => {
+		expect(renderMarkdown('$\\sqrt{2}$')).toContain('<svg');
+	});
+});
+
+describe('outside files', () => {
+	it('never loads a picture from the internet, shows its description instead', () => {
+		const html = renderMarkdown(
+			'![Un volcan](https://evil.example/v.png) <img src="https://evil.example/x.png" alt="x">'
+		);
+		expect(html).not.toContain('evil.example');
+		expect(html).not.toContain('<img');
+		expect(html).toContain('Un volcan');
+	});
+
+	it('keeps an embedded picture and the links to tap', () => {
+		const dom = toDom(
+			renderMarkdown('[la doc](https://example.org) ![p](data:image/png;base64,iVBORw0KGgo=)')
+		);
+		expect(dom.querySelector('a')?.getAttribute('href')).toBe('https://example.org');
+		expect(dom.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/png/);
+	});
+
+	it('drops style sheets and styles pointing outside', () => {
+		const html = renderMarkdown(
+			'<style>body{display:none}</style><span style="background:url(https://evil.example/t)">a</span>'
+		);
+		expect(html).not.toContain('display:none');
+		expect(html).not.toContain('evil.example');
+		expect(html).toContain('a');
+	});
+});

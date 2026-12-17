@@ -630,9 +630,11 @@ export const fr = {
 		countedSince:
 			'Ouvertures et essais « lancés » : comptés depuis la mise à jour de fin novembre 2026.'
 	},
-	/** Diagrams of a sheet (```mermaid blocks, `render/diagrams.ts`). */
+	/** Diagrams and drawings of a sheet (```mermaid and ```svg blocks). */
 	diagram: {
-		failed: 'Ce schéma ne peut pas être dessiné : voici sa description.'
+		failed: 'Ce schéma ne peut pas être dessiné : voici sa description.',
+		/** A ```svg block that is not one drawing (`render/sanitize.ts`). */
+		drawingFailed: 'Ce dessin ne peut pas être affiché.'
 	},
 	resources: {
 		title: 'Pour aller plus loin',

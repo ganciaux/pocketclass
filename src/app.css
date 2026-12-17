@@ -247,7 +247,23 @@ header.navbar {
 			height: auto;
 		}
 
-		& .diagram-error {
+		/* A drawing by the AI (```svg, render/sanitize.ts): as wide as the column (a phone) up to
+		   32rem, ratio kept by its viewBox; currentColor = the text colour of the theme. */
+		& .drawing {
+			display: flex;
+			justify-content: center;
+			margin: 0.5rem 0 0.75rem;
+			color: var(--color-base-content);
+		}
+
+		& .drawing svg {
+			width: 100%;
+			max-width: 32rem;
+			height: auto;
+		}
+
+		& .diagram-error,
+		& .drawing-error {
 			margin: 0;
 			font-size: 0.875rem;
 			color: color-mix(in oklab, var(--color-base-content) 70%, transparent);

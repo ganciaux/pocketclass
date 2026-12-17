@@ -122,6 +122,11 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
 - **« Fiche suivante » en fin de partie (2026-12-02)** : à la fin d'une série, d'un défi ou
   d'un contrôle, sous « Retour à la fiche », la fiche suivante du chapitre (rien après la
   dernière), comme sur la page de la fiche.
+- **Dessins SVG par l'IA (2026-12-14)** : un bloc ```svg n'importe où dans une fiche est
+  dessiné (nettoyé, à la largeur de l'écran, couleurs du thème) ; sinon « Ce dessin ne peut pas
+  être affiché ». Pour retoucher un dessin : export, modifier le JSON, ré-import (ou « Mettre à
+  jour avec l'IA »). Au passage, faille fermée : le contenu ne charge plus aucun fichier depuis
+  Internet (images, styles), seuls les liens restent.
 - **Ce que l'enfant a répondu (2026-11-29)** : « Ta réponse » dans la correction du contrôle
   et du contrôle général ; chaque activité garde ses réponses fausses (question, réponse,
   bonne réponse), à ouvrir sous sa ligne dans l'historique (enfant et parent), pour les

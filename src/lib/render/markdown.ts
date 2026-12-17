@@ -1,4 +1,3 @@
-import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/core';
 import bash from 'highlight.js/lib/languages/bash';
 import csharp from 'highlight.js/lib/languages/csharp';
@@ -14,7 +13,9 @@ import xml from 'highlight.js/lib/languages/xml';
 import yaml from 'highlight.js/lib/languages/yaml';
 import katex from 'katex';
 import { marked } from 'marked';
+import { fr } from '#lib/i18n/fr.ts';
 import { pseudocode } from './pseudocode.ts';
+import { purify, sanitizeSvg } from './sanitize.ts';
 
 /**
  * Renders sheet content (Markdown + KaTeX) to SAFE HTML.
@@ -53,6 +54,12 @@ marked.use({
 	renderer: {
 		code({ text, lang }) {
 			const language = (lang ?? '').trim().split(/\s+/)[0].toLowerCase();
+			if (language === 'svg') {
+				const svg = sanitizeSvg(text);
+				if (!svg) return `<p class="drawing-error">${escapeHtml(fr.diagram.drawingFailed)}</p>\n`;
+				drawings.push(svg);
+				return `<figure class="drawing">${drawingPlaceholder(drawings.length - 1)}</figure>\n`;
+			}
 			if (language === 'mermaid') {
 				return `<div class="diagram" data-diagram><pre><code>${escapeHtml(text)}</code></pre></div>\n`;
 			}
@@ -62,6 +69,11 @@ marked.use({
 		}
 	}
 });
+
+/** Drawings of the text being rendered (`render` is synchronous: one list at a time). */
+let drawings: string[] = [];
+const drawingPlaceholder = (i: number) => `DRAWINGPLACEHOLDER${i}END`;
+const DRAWING_PLACEHOLDER = /DRAWINGPLACEHOLDER(\d+)END/g;
 
 const MATH = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
 const placeholder = (i: number) => `KATEXPLACEHOLDER${i}END`;
@@ -75,6 +87,7 @@ function renderMath(source: string, displayMode: boolean): string {
 }
 
 function render(text: string, inline: boolean): string {
+	drawings = [];
 	const codes: string[] = [];
 	const withoutCode = text.replace(CODE, (code) => {
 		codes.push(code);
@@ -99,7 +112,16 @@ function render(text: string, inline: boolean): string {
 		? marked.parseInline(withPlaceholders, { async: false })
 		: marked.parse(withPlaceholders, { async: false });
 
-	return DOMPurify.sanitize(html.replace(PLACEHOLDER, (_, i: string) => formulas[Number(i)]));
+	// First the AI's text alone, without any SVG (KaTeX and the drawings are not in it yet); then
+	// everything again once they are put back.
+	const clean = purify.sanitize(html, {
+		FORBID_TAGS: ['style', 'svg', 'math'],
+		ADD_FORBID_CONTENTS: ['svg', 'math']
+	});
+	const full = clean
+		.replace(PLACEHOLDER, (_, i: string) => formulas[Number(i)])
+		.replace(DRAWING_PLACEHOLDER, (_, i: string) => drawings[Number(i)]);
+	return purify.sanitize(full, { FORBID_TAGS: ['style'] });
 }
 
 /** Block content: paragraphs, lists, display math. */

@@ -1,5 +1,5 @@
-import DOMPurify from 'dompurify';
 import { fr } from '#lib/i18n/fr.ts';
+import { purify } from './sanitize.ts';
 
 /**
  * Draws the diagrams of the page: the `[data-diagram]` blocks that `renderMarkdown` makes from a
@@ -73,7 +73,7 @@ async function draw(block: HTMLElement): Promise<void> {
 		configure(mermaid);
 		const { svg } = await mermaid.render(id, source);
 		// Defence in depth: the SVG is made from AI text, sanitise it like any other HTML.
-		block.innerHTML = DOMPurify.sanitize(svg, {
+		block.innerHTML = purify.sanitize(svg, {
 			USE_PROFILES: { svg: true, svgFilters: true },
 			ADD_TAGS: ['style'] // Mermaid's own styles, scoped to the diagram's id
 		});

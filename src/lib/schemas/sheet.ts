@@ -95,6 +95,9 @@ const flashcardsSchema = z
 	)
 	.max(20);
 
+/** Longest ```svg drawing drawn in a text (characters of its source, `render/sanitize.ts`). */
+export const SVG_MAX_LENGTH = 15_000;
+
 /** Data URL budget of a mind map picture (one Firestore document each, 1 MiB max). */
 export const MAP_IMAGE_MAX_LENGTH = 700_000;
 /** Mind map pictures per sheet (`data/mapImages.ts`, `MAP_IMAGE_SLOTS`). */

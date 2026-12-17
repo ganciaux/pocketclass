@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { chapterSchema } from '#lib/schemas/chapter.ts';
-import { SHEET_FORMAT } from '#lib/schemas/sheet.ts';
+import { SHEET_FORMAT, SVG_MAX_LENGTH } from '#lib/schemas/sheet.ts';
 import {
 	coursePrompt,
 	fixPrompt,
@@ -79,9 +79,23 @@ describe('prompts', () => {
 	it('asks for geometry figures described, never drawn', () => {
 		const prompt = sheetPrompt(ctx);
 		expect(prompt).toContain('"figures" (facultatif, pour la géométrie)');
-		expect(prompt).toContain("n'écris jamais de SVG ni d'image");
+		expect(prompt).toContain('ne la dessine jamais en SVG');
 		expect(prompt).toContain('"rightAngles": ["BAC"]');
 		expect(prompt).toContain('"figure": "fig-…"');
+	});
+
+	it('asks for simple SVG drawings in a block, following the theme, never in answers', () => {
+		const prompt = sheetPrompt(ctx);
+		expect(prompt).toContain('Dessins : un bloc ```svg');
+		expect(prompt).toContain("N'hésite pas à illustrer");
+		expect(prompt).toContain('"currentColor"');
+		expect(prompt).toContain(`${SVG_MAX_LENGTH} caractères au plus`);
+		expect(prompt).toContain('Attributs entre apostrophes');
+		expect(prompt).toContain('jamais dans les choix');
+		// A geometry figure with lengths stays described for the app to draw it.
+		expect(prompt).toContain(
+			'Jamais pour une figure de géométrie avec des mesures : utilise "figures"'
+		);
 	});
 
 	it('lists the generators of the grade, with their params', () => {
@@ -215,6 +229,15 @@ describe('prompts', () => {
 				expect(prompt).toContain(kind);
 			expect(prompt).toContain('jamais dans les choix');
 			expect(sheetPrompt(ctx)).not.toContain('mermaid');
+		});
+
+		it('keeps Mermaid for structures, SVG for the other drawings', () => {
+			const prompt = sheetPrompt(training);
+			expect(prompt).toContain('Dessins : un bloc ```svg');
+			expect(prompt).toContain(
+				'classes, une séquence, des états ou un enchaînement, utilise Mermaid'
+			);
+			expect(prompt).not.toContain("n'écris jamais de SVG");
 		});
 
 		it('asks fewer revision cards', () => {

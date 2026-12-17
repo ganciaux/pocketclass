@@ -37,7 +37,8 @@ ids already used), the parent pastes it into any AI, gets JSON back, pastes it i
 - PWA: `@vite-pwa/sveltekit`. Firebase JS SDK 13 (modular): Firestore with persistent multi-tab
   cache, Auth (Google), Hosting. Zod 4 for every JSON format (`z.infer` types, `z.toJSONSchema`).
   KaTeX + marked + DOMPurify for sheets (**always sanitise before `{@html}`**); Mermaid (pinned,
-  lazy-loaded) for ```mermaid diagrams (`render/diagrams.ts`). Vitest.
+  lazy-loaded) for `mermaid` fenced diagrams (`render/diagrams.ts`); `svg` fenced drawings cleaned by
+  `render/sanitize.ts` (one shared `purify`: no file from the web). Vitest.
 - **Tailwind 4 + daisyUI 5** (`@tailwindcss/vite`), mobile first. Two daisyUI themes from the logo in
   `src/app.css`: `pocketclass-light` (paper) and `pocketclass-dark` (slate, follows the phone).
   Fonts bundled with `@fontsource` (offline), **two only** (2026-11-26): Permanent Marker
@@ -1002,6 +1003,24 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
 - 2026-12-04 — Rules tests: `hookTimeout` 60 s and `testTimeout` 30 s for the `rules` project
   (`vite.config.ts`). A freshly started emulator took more than Vitest's 10 s to load the rules
   in `beforeAll`, which made `npm run prod` stop before deploying.
+- 2026-12-14 — **SVG drawings by the AI, no outside files** (user's choice B: the AI draws, the
+  parent fixes a drawing by hand in the JSON if needed — export, edit, re-import, or « Mettre à
+  jour avec l'IA »). A ```svg fence anywhere in the content is drawn (`render/sanitize.ts`
+  `sanitizeSvg`): exactly one `<svg>`, ≤ `SVG_MAX_LENGTH` (15 000) characters, SVG profile without
+  links, `<use>`, `<image>`, `<style>`, `foreignObject` nor animations; a missing `viewBox` comes
+  from `width` / `height`, both removed (the drawing takes the column, `.drawing` ≤ 32rem in
+  `app.css`); otherwise « Ce dessin ne peut pas être affiché » (no code shown to a child). An
+  `<svg>` (or `<style>`, `<math>`) written in the text itself is dropped: `render` sanitises the
+  AI's HTML first without them, then again once KaTeX (which draws with SVG) and the drawings are
+  put back. Security fix found on the way: the content could load files from the web (Markdown
+  image, `<img>`, SVG `<image>`, CSS `url()`): the shared `purify` (DOMPurify + an
+  `afterSanitizeAttributes` hook, used by Markdown and Mermaid) keeps only `#` anchors and
+  embedded `data:image` pictures (links `<a href>` stay); a picture left without its file shows
+  its `alt`. Prompt (every level, `drawingRule`): encouraged (« N'hésite pas à illustrer », as soon as a
+  drawing helps to understand or remember; never decorative), `viewBox`, no
+  size, attributes in single quotes (no JSON escaping), `currentColor` (follows the theme), 4
+  highlight colours, simple shapes, font ≥ 14, never in choices / answers; school: never for a
+  measured geometry figure (`figures`); Formation: Mermaid for classes, sequences, states, flows.
 - 2026-12-17 — **Updating a whole subject** (user's report: a reworked course pasted on the subject
   page was refused, every sheet « déjà dans le chapitre … », the button disabled at the bottom).
   « Importer un cours » now updates in place a chapter whose active sheets already live in one
