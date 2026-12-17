@@ -24,13 +24,19 @@
 		sheets,
 		chapterId,
 		submitLabel,
-		onimport
+		onimport,
+		conflictsOf,
+		existing = $bindable(null)
 	}: {
 		familyId: string;
 		sheets: SheetDoc[];
 		chapterId: string | null;
 		submitLabel: string;
 		onimport: () => Promise<void>;
+		/** Conflicts when the sheets go to several chapters (a course on a subject page). */
+		conflictsOf?: (existing: ExistingSheets) => SheetConflict[];
+		/** What exists for these sheet ids, read from the server (null while loading). */
+		existing?: ExistingSheets | null;
 	} = $props();
 
 	const t = fr.import;
@@ -43,7 +49,6 @@
 		dialog?.showModal();
 	}
 
-	let existing = $state<ExistingSheets | null>(null);
 	let checkFailed = $state(false);
 	let importing = $state(false);
 	let failed = $state(false);
@@ -74,7 +79,7 @@
 		raisedConflicts.length > 0
 			? raisedConflicts
 			: existing
-				? findSheetConflicts(sheets, chapterId ?? '', existing)
+				? (conflictsOf?.(existing) ?? findSheetConflicts(sheets, chapterId ?? '', existing))
 				: []
 	);
 	const canImport = $derived(

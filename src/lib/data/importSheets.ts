@@ -26,6 +26,7 @@ import { subjectsOf, type BackupImport } from '#lib/schemas/subject.ts';
 import type { SubjectColor } from './types.ts';
 import {
 	batchesOf,
+	courseTargets,
 	findSheetConflicts,
 	planChapter,
 	planSheets,
@@ -142,32 +143,51 @@ export async function importSheets(
 }
 
 /**
- * Creates new chapters at the end of a subject, in this order, with their sheets (`chapter@1`
- * or a course split by the AI, `chapters@1`). Throws `ImportConflictError` if a sheet id is
- * already used by an active sheet elsewhere.
+ * Imports a course on a subject page (`chapter@1`, or a course split by the AI, `chapters@1`):
+ * a chapter whose sheets already live in one chapter of this subject updates it in place (its
+ * title and part stay the parent's, as on the chapter page); the others are created at the end,
+ * in this order. Throws `ImportConflictError` for sheets held elsewhere (`courseTargets`).
  */
 export async function importChapters(
 	familyId: string,
 	subjectId: string,
 	chapters: ChapterDoc[]
 ): Promise<{ chapterIds: string[]; plan: ImportPlan }> {
-	// No target chapter exists yet: any active sheet with one of these ids is a conflict.
-	const existing = await checkConflicts(
-		familyId,
-		chapters.flatMap((c) => c.sheets),
-		''
+	const [existing, known, subjectSheets] = await Promise.all([
+		readExistingSheets(
+			familyId,
+			chapters.flatMap((c) => c.sheets.map((s) => s.id))
+		),
+		getDocs(query(chaptersCol(familyId), where('subjectId', '==', subjectId))),
+		getDocs(query(conceptsCol(familyId), where('subjectId', '==', subjectId)))
+	]);
+	// A chapter already in this subject is updated in place; the others are created.
+	const { targets, conflicts } = courseTargets(
+		chapters,
+		existing,
+		known.docs.map((d) => d.id)
 	);
-	const known = await getDocs(query(chaptersCol(familyId), where('subjectId', '==', subjectId)));
-	const first = nextOrder(known.docs.map((d) => d.data()));
-	const chapterIds = chapters.map(() => doc(chaptersCol(familyId)).id);
+	if (conflicts.length > 0) throw new ImportConflictError(conflicts);
+
+	let order = nextOrder(known.docs.map((d) => d.data()));
+	const chapterIds = targets.map((target) => target ?? doc(chaptersCol(familyId)).id);
 	const ops: WriteOp[] = [];
 	const stats = { created: 0, updated: 0, exercises: 0, archivedExercises: 0 };
 	chapters.forEach((chapter, i) => {
-		const plan = planChapter(
-			chapter,
-			{ subjectId, chapterId: chapterIds[i], order: first + i },
-			existing
-		);
+		const chapterId = chapterIds[i];
+		const plan = targets[i]
+			? planSheets(
+					chapter.sheets,
+					{
+						subjectId,
+						chapterId,
+						nextOrder: nextOrder(
+							subjectSheets.docs.map((d) => d.data()).filter((s) => s.chapterId === chapterId)
+						)
+					},
+					existing
+				)
+			: planChapter(chapter, { subjectId, chapterId, order: order++ }, existing);
 		ops.push(...plan.ops);
 		addStats(stats, plan.stats);
 	});

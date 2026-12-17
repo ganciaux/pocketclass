@@ -42,7 +42,7 @@
 	} from '#lib/data/types.ts';
 	import { fr } from '#lib/i18n/fr.ts';
 	import { reorder, row } from '#lib/motion.ts';
-	import type { ImportPlan } from '#lib/import/sheetPlan.ts';
+	import { courseTargets, type ExistingSheets, type ImportPlan } from '#lib/import/sheetPlan.ts';
 	import { coursePrompt } from '#lib/prompts/sheetPrompt.ts';
 	import {
 		chaptersOf,
@@ -111,6 +111,8 @@
 	let request = $state('');
 	let json = $state('');
 	let sampleFailed = $state(false);
+	/** The sheets of the pasted course already in the family (read by the preview). */
+	let existing = $state<ExistingSheets | null>(null);
 	let result = $state<{ plan: ImportPlan; chapters: { id: string; title: string }[] } | null>(null);
 
 	function promptFor(subject: WithId<Subject>) {
@@ -294,6 +296,11 @@
 								{#snippet children(course)}
 									{@const chapters = chaptersOf(course)}
 									{@const thin = thinChapters(chapters)}
+									{@const chapterIds = (chaptersLive.data ?? []).map((c) => c.id)}
+									{@const targets = existing
+										? courseTargets(chapters, existing, chapterIds).targets
+										: []}
+									{@const updated = targets.filter(Boolean).length}
 									<ol class="flex list-inside list-decimal flex-col gap-1">
 										{#each chapters as chapter, c (c)}
 											<li>
@@ -303,6 +310,15 @@
 												<span class="text-sm text-base-content/60">
 													· {ti.courseChapter(chapter.sheets.length)}
 												</span>
+												{#if existing}
+													{@const target = targets[c]}
+													{@const title = chaptersLive.data?.find((c) => c.id === target)?.title}
+													<span
+														class={['badge badge-sm', target ? 'badge-warning' : 'badge-secondary']}
+													>
+														{target && title ? ti.updatesChapter(title) : ti.isNew}
+													</span>
+												{/if}
 											</li>
 										{/each}
 									</ol>
@@ -313,7 +329,9 @@
 										{familyId}
 										sheets={chapters.flatMap((chapter) => chapter.sheets)}
 										chapterId={null}
-										submitLabel={ti.submitChapter(chapters.length)}
+										conflictsOf={(found) => courseTargets(chapters, found, chapterIds).conflicts}
+										bind:existing
+										submitLabel={ti.submitCourse(chapters.length - updated, updated)}
 										onimport={() => runImport(course)}
 									/>
 								{/snippet}

@@ -5,6 +5,7 @@ import type { SheetDoc } from '#lib/schemas/sheet.ts';
 import {
 	batchesOf,
 	chunk,
+	courseTargets,
 	findSheetConflicts,
 	planChapter,
 	planSheets,
@@ -287,5 +288,46 @@ describe('batchesOf', () => {
 			{ kind: 'delete', path: ['x', '4'] } as WriteOp
 		];
 		expect(batchesOf(big, 450, 1000).map((b) => b.length)).toEqual([1, 3]);
+	});
+});
+
+describe('courseTargets', () => {
+	const subjectChapters = ['numbers', 'geometry'];
+
+	it('updates the chapter that holds the sheets, creates the others', () => {
+		const existing = existingAfter(fractions, 'numbers');
+		expect(
+			courseTargets(
+				[{ sheets: [fractions, powers] }, { sheets: [{ id: 'brand-new' }] }],
+				existing,
+				subjectChapters
+			)
+		).toEqual({ targets: ['numbers', null], conflicts: [] });
+	});
+
+	it('never guesses a chapter split over two chapters or in another subject', () => {
+		const split = { ...existingAfter(fractions, 'numbers'), ...existingAfter(powers, 'geometry') };
+		const { targets, conflicts } = courseTargets(
+			[{ sheets: [fractions, powers] }],
+			split,
+			subjectChapters
+		);
+		expect(targets).toEqual([null]);
+		expect(conflicts.map((c) => c.sheetId)).toEqual([fractions.id, powers.id]);
+		expect(
+			courseTargets(
+				[{ sheets: [fractions] }],
+				existingAfter(fractions, 'elsewhere'),
+				subjectChapters
+			).conflicts
+		).toHaveLength(1);
+	});
+
+	it('takes back archived sheets as new', () => {
+		const archived = existingAfter(fractions, 'numbers');
+		archived[fractions.id].archived = true;
+		expect(courseTargets([{ sheets: [fractions] }], archived, subjectChapters).targets).toEqual([
+			null
+		]);
 	});
 });

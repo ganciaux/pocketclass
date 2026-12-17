@@ -142,6 +142,34 @@ export function findSheetConflicts(
 }
 
 /**
+ * Where each chapter of a course pasted on a subject page goes: the existing chapter of this
+ * subject that already holds its sheets (an update in place, like a re-import on the chapter
+ * page), or null for a new chapter. A chapter whose active sheets sit in several chapters, or in
+ * another subject, is not guessed: those sheets are conflicts.
+ */
+export function courseTargets(
+	chapters: { sheets: { id: string }[] }[],
+	existing: ExistingSheets,
+	subjectChapterIds: Iterable<string>
+): { targets: (string | null)[]; conflicts: SheetConflict[] } {
+	const own = new Set(subjectChapterIds);
+	const conflicts: SheetConflict[] = [];
+	const targets = chapters.map((chapter) => {
+		const owners = new Set(
+			chapter.sheets
+				.map((sheet) => existing[sheet.id])
+				.filter((old) => old && !old.archived)
+				.map((old) => old.chapterId)
+		);
+		const [owner] = owners;
+		const target = owners.size === 1 && own.has(owner) ? owner : null;
+		conflicts.push(...findSheetConflicts(chapter.sheets, target ?? '', existing));
+		return target;
+	});
+	return { targets, conflicts };
+}
+
+/**
  * Upserts `sheets` into a chapter: each sheet with its exercises and assessment. An existing
  * sheet keeps its place in the chapter and gets the next version; new ones go to the end.
  * Exercises missing from the new JSON are archived, never deleted; the assessment is rewritten

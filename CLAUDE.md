@@ -1002,6 +1002,14 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
 - 2026-12-04 — Rules tests: `hookTimeout` 60 s and `testTimeout` 30 s for the `rules` project
   (`vite.config.ts`). A freshly started emulator took more than Vitest's 10 s to load the rules
   in `beforeAll`, which made `npm run prod` stop before deploying.
+- 2026-12-17 — **Updating a whole subject** (user's report: a reworked course pasted on the subject
+  page was refused, every sheet « déjà dans le chapitre … », the button disabled at the bottom).
+  « Importer un cours » now updates in place a chapter whose active sheets already live in one
+  chapter of this subject (`courseTargets` in `import/sheetPlan.ts`, pure: like a re-import on the
+  chapter page, the parent's title and part kept, new sheets at the end), and creates the others.
+  Sheets spread over several chapters or held by another subject stay conflicts (never guessed).
+  The preview tags each chapter « Met à jour « … » » or « Nouveau » and the button names both
+  counts (`submitCourse`); `<ImportPreview>` takes `conflictsOf` and exposes `bind:existing`.
 
 ## Firestore model
 

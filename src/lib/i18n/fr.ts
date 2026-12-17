@@ -900,8 +900,18 @@ export const fr = {
 		submitSheet: 'Enregistrer',
 		/** Chapter page: a `chapter@1` file updates (or adds) its sheets in this chapter. */
 		submitSheets: 'Enregistrer les fiches',
-		submitChapter: (chapters: number) =>
-			chapters > 1 ? `Créer les ${chapters} chapitres` : 'Créer le chapitre',
+		/** A course on a subject page: chapters created and chapters updated in place. */
+		submitCourse: (created: number, updated: number) =>
+			!updated
+				? created > 1
+					? `Créer les ${created} chapitres`
+					: 'Créer le chapitre'
+				: !created
+					? updated > 1
+						? `Mettre à jour les ${updated} chapitres`
+						: 'Mettre à jour le chapitre'
+					: `Créer ${plural(created, 'chapitre')}, mettre à jour ${updated}`,
+		updatesChapter: (title: string) => `Met à jour « ${title} »`,
 		importing: 'Import en cours…',
 		failed: "L'import a échoué. Vérifie ta connexion et réessaie.",
 		done: (created: number, updated: number) =>
