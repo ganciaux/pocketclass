@@ -323,6 +323,22 @@ describe('courseTargets', () => {
 		).toHaveLength(1);
 	});
 
+	it('updates a chapter once: a second part of the course holding its sheets is a conflict', () => {
+		// The AI split « numbers » in two: merging both parts into it would also give their new
+		// sheets the same place, and making the second a new chapter would steal its sheets.
+		const existing = {
+			...existingAfter(fractions, 'numbers'),
+			...existingAfter(powers, 'numbers')
+		};
+		const { targets, conflicts } = courseTargets(
+			[{ sheets: [fractions, { id: 'new-a' }] }, { sheets: [powers, { id: 'new-b' }] }],
+			existing,
+			subjectChapters
+		);
+		expect(targets).toEqual(['numbers', null]);
+		expect(conflicts).toEqual([{ sheetId: powers.id, chapterId: 'numbers' }]);
+	});
+
 	it('takes back archived sheets as new', () => {
 		const archived = existingAfter(fractions, 'numbers');
 		archived[fractions.id].archived = true;

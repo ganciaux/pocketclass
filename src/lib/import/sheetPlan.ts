@@ -145,7 +145,8 @@ export function findSheetConflicts(
  * Where each chapter of a course pasted on a subject page goes: the existing chapter of this
  * subject that already holds its sheets (an update in place, like a re-import on the chapter
  * page), or null for a new chapter. A chapter whose active sheets sit in several chapters, or in
- * another subject, is not guessed: those sheets are conflicts.
+ * another subject, or in a chapter that an earlier part of the course already updates, is not
+ * guessed: those sheets are conflicts.
  */
 export function courseTargets(
 	chapters: { sheets: { id: string }[] }[],
@@ -153,6 +154,9 @@ export function courseTargets(
 	subjectChapterIds: Iterable<string>
 ): { targets: (string | null)[]; conflicts: SheetConflict[] } {
 	const own = new Set(subjectChapterIds);
+	// A chapter is updated by one part of the course only (the first): a second part holding its
+	// sheets (the AI split it) is not merged into it, its sheets are conflicts.
+	const taken = new Set<string>();
 	const conflicts: SheetConflict[] = [];
 	const targets = chapters.map((chapter) => {
 		const owners = new Set(
@@ -162,7 +166,8 @@ export function courseTargets(
 				.map((old) => old.chapterId)
 		);
 		const [owner] = owners;
-		const target = owners.size === 1 && own.has(owner) ? owner : null;
+		const target = owners.size === 1 && own.has(owner) && !taken.has(owner) ? owner : null;
+		if (target) taken.add(target);
 		conflicts.push(...findSheetConflicts(chapter.sheets, target ?? '', existing));
 		return target;
 	});

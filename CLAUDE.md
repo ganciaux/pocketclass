@@ -1026,7 +1026,9 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   « Importer un cours » now updates in place a chapter whose active sheets already live in one
   chapter of this subject (`courseTargets` in `import/sheetPlan.ts`, pure: like a re-import on the
   chapter page, the parent's title and part kept, new sheets at the end), and creates the others.
-  Sheets spread over several chapters or held by another subject stay conflicts (never guessed).
+  Sheets spread over several chapters or held by another subject stay conflicts (never guessed),
+  and so do those of a second part of the course holding sheets of a chapter an earlier part
+  already updates (a chapter is updated once: the AI split it).
   The preview tags each chapter « Met à jour « … » » or « Nouveau » and the button names both
   counts (`submitCourse`); `<ImportPreview>` takes `conflictsOf` and exposes `bind:existing`.
 
