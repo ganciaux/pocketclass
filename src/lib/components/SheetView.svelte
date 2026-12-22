@@ -11,6 +11,12 @@
 	import { nextTextSize, textSize } from '#lib/textSize.svelte.ts';
 	import type { Figure } from '#lib/schemas/figure.ts';
 	import type { KeyPoint, SheetDoc } from '#lib/schemas/sheet.ts';
+	import {
+		exampleTarget,
+		pitfallTarget,
+		sectionTarget,
+		type SavedTarget
+	} from '#lib/notebook/notebook.ts';
 
 	/**
 	 * The body of a sheet as the child reads it: numbered key points (each links to its first
@@ -24,7 +30,8 @@
 		figures = [],
 		color,
 		idPrefix = '',
-		sectionEnd
+		sectionEnd,
+		saveAction
 	}: {
 		keyPoints: KeyPoint[];
 		sheet: SheetDoc['sheet'];
@@ -34,6 +41,11 @@
 		idPrefix?: string;
 		/** At the end of each section (its number, 1-based): the sheet page puts its pictures. */
 		sectionEnd?: Snippet<[number]>;
+		/**
+		 * « Mon carnet »: the bookmark of a block (section, example, pitfall) and what it is called.
+		 * Only the sheet page passes it (not the import preview).
+		 */
+		saveAction?: Snippet<[SavedTarget, string]>;
 	} = $props();
 
 	const t = fr.concept;
@@ -182,6 +194,7 @@
 							{keyPointNumber.get(kp)}
 						</span>
 					{/each}
+					{@render saveAction?.(sectionTarget(s + 1), fr.notebook.section(s + 1))}
 					{#if section.summary}
 						{@render viewToggle(
 							showsSummary(s),
@@ -206,28 +219,36 @@
 			{/if}
 
 			{#each section.examples as example, e (e)}
-				<details class="collapse-arrow collapse border border-secondary/30 bg-secondary/5">
-					<summary class="collapse-title prose flex flex-col gap-1">
-						<span class="flex items-center gap-1.5 text-sm font-bold text-secondary">
-							<Icon paths={UI_ICONS.lightbulb} class="size-4" />
-							{t.example(e + 1)}
-						</span>
-						<div>{@html renderStatement(example.statement)}</div>
-						<span class="text-sm text-base-content/60 underline underline-offset-2">
-							{t.showSolution}
-						</span>
-					</summary>
-					<div
-						class="collapse-content flex flex-col gap-3 border-t border-dashed border-secondary/30 pt-3"
-					>
-						<!-- The figure of the statement, then the solution. -->
-						{#if figureOf(example.figure)}
-							{@const exampleFigure = figureOf(example.figure)!}
-							<FigureView figure={exampleFigure} />
-						{/if}
-						<div class="prose">{@html renderMarkdown(example.solution)}</div>
-					</div>
-				</details>
+				<!-- The bookmark sits beside the summary, not in it (a tap there would fold the example). -->
+				<div class="relative">
+					<details class="collapse-arrow collapse border border-secondary/30 bg-secondary/5">
+						<summary class={['collapse-title prose flex flex-col gap-1', saveAction && 'pe-20']}>
+							<span class="flex items-center gap-1.5 text-sm font-bold text-secondary">
+								<Icon paths={UI_ICONS.lightbulb} class="size-4" />
+								{t.example(e + 1)}
+							</span>
+							<div>{@html renderStatement(example.statement)}</div>
+							<span class="text-sm text-base-content/60 underline underline-offset-2">
+								{t.showSolution}
+							</span>
+						</summary>
+						<div
+							class="collapse-content flex flex-col gap-3 border-t border-dashed border-secondary/30 pt-3"
+						>
+							<!-- The figure of the statement, then the solution. -->
+							{#if figureOf(example.figure)}
+								{@const exampleFigure = figureOf(example.figure)!}
+								<FigureView figure={exampleFigure} />
+							{/if}
+							<div class="prose">{@html renderMarkdown(example.solution)}</div>
+						</div>
+					</details>
+					{#if saveAction}
+						<div class="absolute end-10 top-2">
+							{@render saveAction(exampleTarget(s + 1, e + 1), fr.notebook.example(s + 1, e + 1))}
+						</div>
+					{/if}
+				</div>
 			{/each}
 			{@render sectionEnd?.(s + 1)}
 		</div>
@@ -243,7 +264,14 @@
 			</h2>
 			<ul class="list-disc space-y-1 pl-5">
 				{#each sheet.pitfalls as pitfall, p (p)}
-					<li>{@html renderInline(pitfall)}</li>
+					<li>
+						{#if saveAction}
+							<span class="float-end ms-2">
+								{@render saveAction(pitfallTarget(p + 1), fr.notebook.pitfall(p + 1))}
+							</span>
+						{/if}
+						{@html renderInline(pitfall)}
+					</li>
 				{/each}
 			</ul>
 		</div>

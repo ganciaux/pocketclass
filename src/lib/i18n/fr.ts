@@ -94,6 +94,36 @@ export const fr = {
 		notesOpen: (n: number) => `${n} à voir`,
 		notesSeen: (n: number) => `${n} à régler`
 	},
+	/** « Mon carnet »: blocks of sheets put aside by the learner. */
+	notebook: {
+		title: 'Mon carnet',
+		hint: 'Ce que tu as mis de côté dans les fiches.',
+		count: (n: number) => plural(n, 'élément'),
+		loadFailed: 'Impossible de charger ton carnet.',
+		empty:
+			"Ton carnet est vide. Dans une fiche, touche le marque-page d'une partie, d'un exemple, d'un piège ou d'une image pour le mettre de côté.",
+		search: 'Chercher dans mon carnet',
+		noMatch: 'Rien ne correspond à cette recherche.',
+		/** The bookmark of a block: its label names what a tap does. */
+		save: (block: string) => `Mettre de côté : ${block}`,
+		unsave: (block: string) => `Retirer de mon carnet : ${block}`,
+		section: (n: number) => `Partie ${n}`,
+		example: (section: number, example: number) => `Exemple ${example} de la partie ${section}`,
+		pitfall: (n: number) => `Piège ${n}`,
+		picture: (section: number, n: number) => `Image ${n} de la partie ${section}`,
+		pictureOf: (section: number) => `Image de la partie ${section}`,
+		pictureGone: 'Cette image a été retirée de la fiche.',
+		hiddenSubject: 'Matière masquée',
+		hiddenChapter: 'Chapitre masqué',
+		open: 'Voir dans la fiche',
+		remove: 'Retirer',
+		removeConfirm: 'Retirer cet élément de ton carnet ?',
+		removeMessage: 'Sa copie et ton mot seront perdus.',
+		addNote: 'Ajouter un mot',
+		editNote: 'Modifier mon mot',
+		noteLabel: 'Mon mot',
+		notePlaceholder: 'À revoir, pour le projet…'
+	},
 	binder: {
 		loadFailed: 'Impossible de charger le classeur.',
 		noSubjects: 'Aucune matière pour le moment.',

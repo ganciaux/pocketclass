@@ -21,6 +21,7 @@ import {
 	resourceFilesCol,
 	sectionImagesCol,
 	notesCol,
+	savedCol,
 	pointsLedgerCol,
 	profilesCol,
 	progressCol,
@@ -29,8 +30,8 @@ import {
 
 // Parent deletions of the binder (online, awaited, after a typed confirmation). Hiding
 // (`archived`) stays the reversible option; these remove the content for good, with what
-// hangs on it: exercises, assessment, and the children's progress, attempts, points lines and
-// notes on those sheets (and their notes on the deleted chapters and subject).
+// hangs on it: exercises, assessment, and the children's progress, attempts, points lines,
+// notebook blocks and notes on those sheets (and their notes on the deleted chapters and subject).
 // Reads come from the server (getDocs) so nothing written elsewhere is left behind.
 
 const refsOf = async (q: Query) => (await getDocs(q)).docs.map((d) => d.ref);
@@ -70,9 +71,10 @@ async function sheetRefs(
 		),
 		Promise.all(
 			profiles.map(async (profile) => {
-				const [progress, notes, attempts, ledger] = await Promise.all([
+				const [progress, notes, saved, attempts, ledger] = await Promise.all([
 					getDocs(progressCol(familyId, profile.id)),
 					getDocs(notesCol(familyId, profile.id)),
+					getDocs(savedCol(familyId, profile.id)),
 					getDocs(attemptsCol(familyId, profile.id)),
 					getDocs(pointsLedgerCol(familyId, profile.id))
 				]);
@@ -82,7 +84,9 @@ async function sheetRefs(
 					// Points lines too (points already counted stay on the profile): a sheet
 					// re-imported with the same id can be earned again.
 					...ledger.docs.filter((d) => ids.has(d.data().conceptId)),
-					...notes.docs.filter((d) => noteGoes(d.data()))
+					...notes.docs.filter((d) => noteGoes(d.data())),
+					// « Mon carnet » keeps a copy through an AI update, not through a deletion.
+					...saved.docs.filter((d) => ids.has(d.data().conceptId))
 				].map((d) => d.ref);
 			})
 		)

@@ -113,7 +113,7 @@ Détails, liens et retour arrière : [docs/operations.md](docs/operations.md).
 - Projet : `pocketclass-bd866` (`.firebaserc`)
 - Règles : `firestore.rules`. Les parents (admins) ont un accès complet à leur famille ; les
   appareils enfants liés lisent le catalogue et leur profil, et n'écrivent que leur pseudo /
-  avatar, leur progression (fiches ouvertes / lues) et leurs remarques. Tout le reste est refusé.
+  avatar, leur progression (fiches ouvertes / lues), leurs remarques et leur carnet. Tout le reste est refusé.
   Tests : `npm run test:rules`.
 - Famille : son id est l'uid du parent (premier login rejouable sans doublon).
 - Architecture et conventions du code : voir `CLAUDE.md`.

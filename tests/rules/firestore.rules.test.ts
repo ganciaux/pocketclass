@@ -877,6 +877,52 @@ describe('child writes', () => {
 		await assertSucceeds(updateDoc(at(kid, `${lea}/notes/free`), { text: 'Rangé !' }));
 		await assertFails(updateDoc(at(kid, `${lea}/notes/free`), { subjectId: 'maths' }));
 	});
+
+	it('put blocks aside in « Mon carnet »; only the own words change afterwards', async () => {
+		const kid = as('kid-phone');
+		const block = {
+			subjectId: 'maths',
+			chapterId: 'ch1',
+			conceptId: 'c1',
+			sheetTitle: 'Fractions',
+			kind: 'section',
+			section: 2,
+			index: null,
+			imageId: null,
+			title: 'Simplifier',
+			text: 'On divise par le PGCD.',
+			note: '',
+			createdAt: serverTimestamp(),
+			updatedAt: serverTimestamp()
+		};
+		await assertSucceeds(setDoc(at(kid, `${lea}/saved/c1~section-2`), block));
+		await assertSucceeds(
+			setDoc(at(kid, `${lea}/saved/c1~picture-section-2-1`), {
+				...block,
+				kind: 'picture',
+				imageId: 'section-2-1',
+				text: ''
+			})
+		);
+		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, kind: 'quote' }));
+		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, text: 'x'.repeat(20_001) }));
+		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, note: 'x'.repeat(301) }));
+		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, extra: true }));
+		const { imageId: _, ...missing } = block;
+		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), missing));
+		await assertSucceeds(
+			updateDoc(at(kid, `${lea}/saved/c1~section-2`), {
+				note: 'À revoir',
+				updatedAt: serverTimestamp()
+			})
+		);
+		await assertFails(updateDoc(at(kid, `${lea}/saved/c1~section-2`), { text: 'Autre' }));
+		await assertSucceeds(deleteDoc(at(kid, `${lea}/saved/c1~section-2`)));
+		await assertFails(setDoc(at(kid, `families/${FAMILY}/profiles/tom/saved/c1~section-2`), block));
+		await assertSucceeds(
+			setDoc(at(as('alice'), `families/${FAMILY}/profiles/alice/saved/c1~section-2`), block)
+		);
+	});
 });
 
 describe('parent test mode', () => {

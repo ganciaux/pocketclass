@@ -44,7 +44,7 @@ describe('noteContext', () => {
 	});
 
 	it('writes a free note from the other child pages', () => {
-		for (const route of ['/', '/me', '/me/sheets', '/me/notes']) {
+		for (const route of ['/', '/me', '/me/sheets', '/me/notes', '/me/notebook']) {
 			expect(noteContext(route, {})).toEqual({ kind: 'free' });
 		}
 	});

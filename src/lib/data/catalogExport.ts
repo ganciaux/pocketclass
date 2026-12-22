@@ -13,6 +13,7 @@ import {
 	assessmentRef,
 	attemptsCol,
 	notesCol,
+	savedCol,
 	pointsLedgerCol,
 	profilesCol,
 	progressCol,
@@ -158,9 +159,10 @@ export async function exportFamily(familyId: string) {
 		binderSubjects(familyId),
 		Promise.all(
 			profiles.docs.map(async (profile) => {
-				const [progress, notes, attempts, pointsLedger] = await Promise.all([
+				const [progress, notes, saved, attempts, pointsLedger] = await Promise.all([
 					rows(progressCol(familyId, profile.id)),
 					rows(notesCol(familyId, profile.id)),
+					rows(savedCol(familyId, profile.id)),
 					rows(attemptsCol(familyId, profile.id)),
 					rows(pointsLedgerCol(familyId, profile.id))
 				]);
@@ -168,6 +170,7 @@ export async function exportFamily(familyId: string) {
 					profile: { id: profile.id, ...profile.data() },
 					progress,
 					notes,
+					saved,
 					attempts,
 					pointsLedger
 				};

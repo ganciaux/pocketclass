@@ -300,6 +300,16 @@ service cloud.firestore {
             && validNoteText();
           allow delete: if isOwnDevice(familyId, profileId);
         }
+
+        // « Mon carnet »: blocks of sheets put aside by the learner (a copy of the block); only
+        // their own words change afterwards.
+        match /saved/{savedId} {
+          allow create: if isOwnDevice(familyId, profileId) && validSaved();
+          allow update: if isOwnDevice(familyId, profileId)
+            && onlyChanges(['note', 'updatedAt'])
+            && validSavedNote();
+          allow delete: if isOwnDevice(familyId, profileId);
+        }
       }
     }
 
@@ -467,6 +477,29 @@ service cloud.firestore {
           || (request.resource.data.challengeBest is int
             && request.resource.data.challengeBest >= 0
             && request.resource.data.challengeBest <= 100));
+    }
+
+    // A notebook block: where it comes from, its copy (≤ SAVED_TEXT_MAX) and the own words.
+    function validSaved() {
+      let data = request.resource.data;
+      let keys = ['subjectId', 'chapterId', 'conceptId', 'sheetTitle', 'kind', 'section', 'index',
+        'imageId', 'title', 'text', 'note', 'createdAt', 'updatedAt'];
+      return data.keys().hasOnly(keys) && data.keys().hasAll(keys)
+        && data.subjectId is string
+        && data.chapterId is string
+        && data.conceptId is string
+        && data.kind in ['section', 'example', 'pitfall', 'picture']
+        && (data.section == null || data.section is int)
+        && (data.index == null || data.index is int)
+        && (data.imageId == null || (data.imageId is string && data.imageId.size() <= 40))
+        && data.sheetTitle is string && data.sheetTitle.size() <= 300
+        && data.title is string && data.title.size() <= 300
+        && data.text is string && data.text.size() <= 20000
+        && validSavedNote();
+    }
+
+    function validSavedNote() {
+      return request.resource.data.note is string && request.resource.data.note.size() <= 300;
     }
 
     function validNoteText() {

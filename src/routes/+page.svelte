@@ -218,6 +218,12 @@
 			)}
 			{@render homeLink(resolve('/me/sheets'), UI_ICONS.book, fr.home.seenTitle, fr.home.seenHint)}
 			{@render homeLink(
+				resolve('/me/notebook'),
+				UI_ICONS.bookmark,
+				fr.notebook.title,
+				fr.notebook.hint
+			)}
+			{@render homeLink(
 				resolve('/me/notes'),
 				UI_ICONS.message,
 				fr.home.notesTitle,

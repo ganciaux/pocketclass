@@ -31,6 +31,9 @@
 	import NoteForm from '#lib/components/NoteForm.svelte';
 	import NoteList from '#lib/components/NoteList.svelte';
 	import { watchNotes } from '#lib/data/notes.ts';
+	import SaveToggle from '#lib/components/SaveToggle.svelte';
+	import { saveBlock, unsaveBlock, watchNotebook } from '#lib/data/notebook.ts';
+	import { pictureTarget, savedId, type SavedTarget } from '#lib/notebook/notebook.ts';
 	import { UI_ICONS } from '#lib/binder/icons.ts';
 	import { SUBJECT_TEXT } from '#lib/binder/colors.ts';
 	import Icon from '#lib/components/Icon.svelte';
@@ -97,6 +100,18 @@
 		counted = visit;
 	});
 
+	// Opened from « Mon carnet » (`#section-n`): the sheet arrives after the page, so the browser
+	// cannot scroll to the section by itself. Once per sheet and anchor.
+	let scrolledTo = '';
+	$effect(() => {
+		const hash = page.url.hash;
+		if (!conceptLive.data || !hash.startsWith('#section-')) return;
+		const key = `${conceptId}${hash}`;
+		if (key === scrolledTo) return;
+		scrolledTo = key;
+		requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+	});
+
 	// Back link and heading: chapter title, subject name, picture and colour.
 	const chapterId = $derived(conceptLive.data?.chapterId);
 	const chapterLive = live(
@@ -143,6 +158,20 @@
 	const conceptNotes = $derived(
 		(notesLive.data ?? []).filter((n) => n.conceptId === conceptId && !n.exerciseId)
 	);
+
+	// « Mon carnet »: which blocks of this sheet are already put aside (one listener, shared with
+	// the notebook page).
+	const notebookLive = live(
+		() => session.familyId && profileId && watchNotebook(session.familyId, profileId)
+	);
+	const savedIds = $derived(new Set((notebookLive.data ?? []).map((item) => item.id)));
+
+	function toggleSaved(concept: WithId<ConceptRecord>, target: SavedTarget) {
+		if (!session.familyId || !profileId) return;
+		const id = savedId(concept.id, target);
+		if (savedIds.has(id)) unsaveBlock(session.familyId, profileId, id);
+		else saveBlock(session.familyId, profileId, concept, target);
+	}
 
 	function markRead(concept: WithId<ConceptRecord>, read: boolean) {
 		if (session.familyId && profileId) setConceptRead(session.familyId, profileId, concept, read);
@@ -266,17 +295,29 @@
 				{/if}
 			</header>
 
+			<!-- « Mon carnet »: the bookmark of a block (filled when already put aside). -->
+			{#snippet bookmark(target: SavedTarget, block: string)}
+				<SaveToggle
+					saved={savedIds.has(savedId(concept.id, target))}
+					{block}
+					ontoggle={() => toggleSaved(concept, target)}
+				/>
+			{/snippet}
 			<SheetView
 				keyPoints={concept.keyPoints}
 				sheet={concept.sheet}
 				figures={concept.figures}
 				{color}
+				saveAction={profileId ? bookmark : undefined}
 			>
 				{#snippet sectionEnd(section)}
 					{@const images = (sectionImagesLive.data ?? [])
 						.filter((image) => image.section === section)
 						.sort((a, b) => a.order - b.order)}
 					{@const canEdit = editsPictures && section <= MAX_SECTIONS_WITH_IMAGES}
+					{#snippet pictureBookmark(image: { id: string }, n: number)}
+						{@render bookmark(pictureTarget(section, image.id), fr.notebook.picture(section, n))}
+					{/snippet}
 					{#if session.familyId && (images.length > 0 || canEdit)}
 						{@const familyId = session.familyId}
 						<PictureStrip
@@ -295,6 +336,7 @@
 									dataUrl
 								)}
 							ondelete={(id) => deleteSectionImage(familyId, concept.id, id)}
+							imageAction={profileId ? pictureBookmark : undefined}
 						/>
 					{/if}
 				{/snippet}

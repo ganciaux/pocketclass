@@ -36,7 +36,7 @@ export function reviewActions(status: NoteStatus): NoteStatus[] {
 export type NoteContext = { kind: 'chapter' | 'subject'; id: string } | { kind: 'free' };
 
 /** Child pages where a note is free (not about a part of the binder). */
-const FREE_NOTE_ROUTES = new Set(['/', '/me', '/me/sheets', '/me/notes']);
+const FREE_NOTE_ROUTES = new Set(['/', '/me', '/me/sheets', '/me/notes', '/me/notebook']);
 
 /**
  * The target of a note written on the page `routeId` (SvelteKit route id), or null where the

@@ -144,6 +144,8 @@ export interface ProfileArchive {
 	profile: Row & { firstName: string };
 	progress: Row[];
 	notes: Row[];
+	/** « Mon carnet ». */
+	saved: Row[];
 	attempts: Row[];
 	pointsLedger: Row[];
 }

@@ -32,6 +32,7 @@ import {
 	inviteRef,
 	invitesCol,
 	notesCol,
+	savedCol,
 	profileRef,
 	profilesCol,
 	progressCol,
@@ -176,7 +177,7 @@ export async function createChildProfile(
 /**
  * Parent action (online): deletes a profile for good (a child, or a parent leaving the
  * family). A child's devices go first (they lose access at once), then its progress, notes,
- * runs and points, then the profile itself.
+ * notebook, runs and points, then the profile itself.
  * Reads from the server (getDocs) so nothing written elsewhere is left behind.
  */
 export async function deleteProfile(familyId: string, profileId: string): Promise<void> {
@@ -184,6 +185,7 @@ export async function deleteProfile(familyId: string, profileId: string): Promis
 		getDocs(query(devicesCol(familyId), where('profileId', '==', profileId))),
 		getDocs(progressCol(familyId, profileId)),
 		getDocs(notesCol(familyId, profileId)),
+		getDocs(savedCol(familyId, profileId)),
 		getDocs(attemptsCol(familyId, profileId)),
 		getDocs(pointsLedgerCol(familyId, profileId))
 	]);
@@ -203,6 +205,7 @@ export async function resetTestData(familyId: string, profileId: string): Promis
 	const owned = await Promise.all([
 		getDocs(progressCol(familyId, profileId)),
 		getDocs(notesCol(familyId, profileId)),
+		getDocs(savedCol(familyId, profileId)),
 		getDocs(attemptsCol(familyId, profileId)),
 		getDocs(pointsLedgerCol(familyId, profileId))
 	]);

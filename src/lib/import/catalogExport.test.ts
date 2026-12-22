@@ -195,6 +195,7 @@ describe('export', () => {
 					profile: { id: 'lea', firstName: 'Léa', role: 'child', points: 30 },
 					progress: [{ id: ids[0], acquiredAt: at }],
 					notes: [],
+					saved: [],
 					attempts: [{ id: 'x', mode: 'series', createdAt: at }],
 					pointsLedger: []
 				}

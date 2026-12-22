@@ -16,6 +16,7 @@ import type {
 	ExerciseRecord,
 	MapImageRecord,
 	ResourceFileRecord,
+	SavedRecord,
 	SectionImageRecord,
 	Family,
 	Invite,
@@ -72,6 +73,11 @@ export const notesCol = (familyId: string, profileId: string) =>
 	familyCol<Note>(familyId, COLLECTIONS.profiles, profileId, COLLECTIONS.notes);
 export const noteRef = (familyId: string, profileId: string, noteId: string) =>
 	typedDoc<Note>(familyId, COLLECTIONS.profiles, profileId, COLLECTIONS.notes, noteId);
+
+export const savedCol = (familyId: string, profileId: string) =>
+	familyCol<SavedRecord>(familyId, COLLECTIONS.profiles, profileId, COLLECTIONS.saved);
+export const savedRef = (familyId: string, profileId: string, savedId: string) =>
+	typedDoc<SavedRecord>(familyId, COLLECTIONS.profiles, profileId, COLLECTIONS.saved, savedId);
 
 export const attemptsCol = (familyId: string, profileId: string) =>
 	familyCol<AttemptRecord>(familyId, COLLECTIONS.profiles, profileId, COLLECTIONS.attempts);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { UI_ICONS } from '#lib/binder/icons.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -17,7 +18,8 @@
 		alt,
 		deleteTitle,
 		onadd,
-		ondelete
+		ondelete,
+		imageAction
 	}: {
 		images: { id: string; dataUrl: string }[];
 		max: number;
@@ -28,6 +30,8 @@
 		deleteTitle: string;
 		onadd: (dataUrl: string) => void;
 		ondelete: (id: string) => void;
+		/** Under each picture, beside « Supprimer » (its 1-based number): the sheet's bookmark. */
+		imageAction?: Snippet<[{ id: string }, number]>;
 	} = $props();
 
 	let busy = $state(false);
@@ -74,14 +78,16 @@
 						loading="lazy"
 					/>
 				</button>
-				{#if canEdit}
-					<button
-						class="btn btn-soft btn-error btn-xs self-end"
-						onclick={() => (deletingId = image.id)}
-					>
-						<Icon paths={UI_ICONS.trash} class="size-3.5" />
-						{fr.common.delete}
-					</button>
+				{#if canEdit || imageAction}
+					<div class="flex items-center justify-end gap-1">
+						{@render imageAction?.(image, i + 1)}
+						{#if canEdit}
+							<button class="btn btn-soft btn-error btn-xs" onclick={() => (deletingId = image.id)}>
+								<Icon paths={UI_ICONS.trash} class="size-3.5" />
+								{fr.common.delete}
+							</button>
+						{/if}
+					</div>
 				{/if}
 			</li>
 		{/each}

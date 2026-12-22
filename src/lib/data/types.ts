@@ -176,6 +176,39 @@ export interface Note {
 	updatedAt: Timestamp | null;
 }
 
+/** What « Mon carnet » keeps from a sheet: a whole block of it. */
+export const SAVED_KINDS = ['section', 'example', 'pitfall', 'picture'] as const;
+export type SavedKind = (typeof SAVED_KINDS)[number];
+
+/**
+ * A block of a sheet put aside in « Mon carnet » (id from `savedId`: one per block). The text is
+ * a copy, kept when the AI rewrites the sheet; a picture is only a reference (one can weigh
+ * 700 KB).
+ */
+export interface SavedRecord {
+	subjectId: string;
+	chapterId: string;
+	conceptId: string;
+	/** The sheet's title when it was saved (shown if the sheet is hidden). */
+	sheetTitle: string;
+	kind: SavedKind;
+	/** Section number (1-based); null for a pitfall. */
+	section: number | null;
+	/** Example number in its section, or pitfall number (1-based); null otherwise. */
+	index: number | null;
+	/** The section picture's document (`section-<s>-<n>`); null unless a picture. */
+	imageId: string | null;
+	/** Section title (Markdown); empty for a pitfall. */
+	title: string;
+	/** Markdown copy of the block; empty for a picture. */
+	text: string;
+	/** The learner's own words, empty when none. */
+	note: string;
+	/** Null while the write is pending (server timestamp). */
+	createdAt: Timestamp | null;
+	updatedAt: Timestamp | null;
+}
+
 /** Subject colours: Tailwind palette names (500 shades read well in both themes). */
 export const SUBJECT_COLORS = [
 	'amber',

@@ -131,6 +131,12 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
   et du contrôle général ; chaque activité garde ses réponses fausses (question, réponse,
   bonne réponse), à ouvrir sous sa ligne dans l'historique (enfant et parent), pour les
   activités faites depuis.
+- **« Mon carnet » (2026-12-22)** : un marque-page sur chaque partie, exemple, piège et image
+  d'une fiche la met de côté (enfants, et parents dans « Mon espace »). Page « Mon carnet »
+  (accueil) : rangé par matière, chapitre et fiche, recherche, un mot à soi sur chaque élément,
+  « Voir dans la fiche ». Le carnet garde sa copie quand l'IA met la fiche à jour ; une image
+  reste une référence ; supprimer la fiche supprime aussi ce qui en était gardé. Étape 2 à
+  venir : surligner une phrase.
 - **Outillage** : emulators sur les ports 8180 (Firestore) et 5050 (Hosting), tests des règles
   Firestore, `npm run verify` puis `npm run prod` pour déployer.
 
@@ -169,6 +175,10 @@ révision, historique d'activité, fiches plus courtes avec vue « Résumé », 
   profil) : le message le dit. Séparer les deux demanderait de marquer les données de test.
 - Réimport : coller un chapitre exporté (puis retouché) dans la page de **ce** chapitre ;
   corriger d'abord les « -> » laissés par Gemini dans le chapitre de français.
+
+- « Mon carnet » : **les règles Firestore ont changé** (`saved`) : `npm run prod`. Sur un
+  téléphone d'enfant, mettre de côté une partie, un exemple, un piège et une image, ajouter un
+  mot dans « Mon carnet », puis « Voir dans la fiche » (doit descendre à la partie).
 
 ## À faire ensuite
 

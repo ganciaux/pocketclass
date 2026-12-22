@@ -20,6 +20,8 @@ export const COLLECTIONS = {
 	assessments: 'assessments',
 	progress: 'progress',
 	notes: 'notes',
+	/** Under a profile: blocks of sheets put aside in « Mon carnet ». */
+	saved: 'saved',
 	attempts: 'attempts',
 	pointsLedger: 'pointsLedger',
 	/** Under a concept: pictures added to its mind map by the parent. */
