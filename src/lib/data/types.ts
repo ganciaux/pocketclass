@@ -177,7 +177,7 @@ export interface Note {
 }
 
 /** What « Mon carnet » keeps from a sheet: a whole block of it. */
-export const SAVED_KINDS = ['section', 'example', 'pitfall', 'picture'] as const;
+export const SAVED_KINDS = ['section', 'example', 'pitfall', 'picture', 'quote'] as const;
 export type SavedKind = (typeof SAVED_KINDS)[number];
 
 /**
@@ -194,13 +194,16 @@ export interface SavedRecord {
 	kind: SavedKind;
 	/** Section number (1-based); null for a pitfall. */
 	section: number | null;
-	/** Example number in its section, or pitfall number (1-based); null otherwise. */
+	/**
+	 * Example number in its section, or pitfall number (1-based); for a passage, where it starts in
+	 * the section's text (reading order); null otherwise.
+	 */
 	index: number | null;
 	/** The section picture's document (`section-<s>-<n>`); null unless a picture. */
 	imageId: string | null;
 	/** Section title (Markdown); empty for a pitfall. */
 	title: string;
-	/** Markdown copy of the block; empty for a picture. */
+	/** Markdown copy of the block (a passage: its plain text); empty for a picture. */
 	text: string;
 	/** The learner's own words, empty when none. */
 	note: string;

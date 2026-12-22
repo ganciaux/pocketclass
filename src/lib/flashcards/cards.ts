@@ -29,8 +29,8 @@ export interface SheetForCards {
 	flashcards?: Flashcard[];
 }
 
-/** Short stable hash (djb2, base 36) of a card's front. */
-function hash(text: string): string {
+/** Short stable hash (djb2, base 36): a card's front, a notebook quote. */
+export function hash(text: string): string {
 	let h = 5381;
 	for (let i = 0; i < text.length; i++) h = (h * 33) ^ text.charCodeAt(i);
 	return (h >>> 0).toString(36);

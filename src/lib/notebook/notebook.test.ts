@@ -3,14 +3,17 @@ import type { Chapter, ConceptRecord, SavedRecord, Subject, WithId } from '#lib/
 import {
 	exampleTarget,
 	excerpt,
+	findQuote,
 	groupNotebook,
 	pictureTarget,
 	pitfallTarget,
+	quoteTarget,
 	SAVED_TEXT_MAX,
 	savedId,
 	savedRecord,
 	searchNotebook,
-	sectionTarget
+	sectionTarget,
+	wholeWords
 } from './notebook.ts';
 
 const sheet = (id: string, order: number, over: Partial<ConceptRecord> = {}) =>
@@ -179,5 +182,41 @@ describe('groupNotebook', () => {
 		expect(tree[0].subject).toBeNull();
 		expect(tree[0].chapters[0].title).toBeNull();
 		expect(tree[0].chapters[0].sheets[0].title).toBe('Fiche gone');
+	});
+});
+
+describe('passages', () => {
+	it('finds a passage whatever the spaces, and gives offsets in the text', () => {
+		const text = 'On divise\n  le numérateur et le dénominateur par le PGCD.';
+		const found = findQuote(text, 'le numérateur et  le\ndénominateur');
+		expect(found).not.toBeNull();
+		expect(text.slice(found!.start, found!.end)).toBe('le numérateur et le dénominateur');
+		expect(findQuote(text, 'le PPCM')).toBeNull();
+		expect(findQuote(text, '   ')).toBeNull();
+	});
+
+	it('names a passage by its words and keeps it squashed', () => {
+		const a = savedId('c1', quoteTarget(2, 10), 'le  PGCD\n');
+		expect(a).toBe(savedId('c1', quoteTarget(2, 40), 'le PGCD'));
+		expect(a).not.toBe(savedId('c1', quoteTarget(2, 10), 'le PPCM'));
+		expect(a.startsWith('c1~quote-2-')).toBe(true);
+	});
+
+	it('copies a passage of a section, within its limits', () => {
+		const record = savedRecord(sheet('c1', 1), quoteTarget(1, 3), '  garde ses\nlignes ');
+		expect(record).toMatchObject({ kind: 'quote', section: 1, index: 3, title: 'Le problème' });
+		expect(record?.text).toBe('garde ses lignes');
+		expect(savedRecord(sheet('c1', 1), quoteTarget(1, 0), 'ab')).toBeNull();
+		expect(savedRecord(sheet('c1', 1), quoteTarget(1, 0), 'x'.repeat(501))).toBeNull();
+		expect(savedRecord(sheet('c1', 1), quoteTarget(9, 0), 'garde ses lignes')).toBeNull();
+	});
+
+	it('widens a selection to whole words', () => {
+		const text = "Une fraction est irréductible quand on l'écrit.";
+		const cut = wholeWords(text, 9, 22);
+		expect(text.slice(cut.start, cut.end)).toBe('fraction est irréductible');
+		const apostrophe = wholeWords(text, 41, 44);
+		expect(text.slice(apostrophe.start, apostrophe.end)).toBe("l'écrit");
+		expect(wholeWords(text, 4, 12)).toEqual({ start: 4, end: 12 });
 	});
 });

@@ -36,6 +36,8 @@
 				return t.pitfall(item.index ?? 0);
 			case 'picture':
 				return t.pictureOf(item.section ?? 0);
+			case 'quote':
+				return t.quoteOf(item.section ?? 0);
 		}
 	});
 	/** Back to the block's section on the sheet (pitfalls are at the end of the sheet). */
@@ -71,6 +73,11 @@
 			</span>
 			{#if item.kind === 'pitfall'}
 				<span>{@html renderInline(item.text)}</span>
+			{:else if item.kind === 'quote'}
+				<!-- The passage as highlighted on the sheet (plain text: what was selected). -->
+				<span class="self-start rounded-sm bg-primary/45 px-1 box-decoration-clone">
+					{item.text}
+				</span>
 			{:else if item.title}
 				<span class="font-bold">{@html renderInline(item.title)}</span>
 			{/if}
@@ -90,6 +97,8 @@
 				{:else if pictureLive.status === 'missing'}
 					<p class="text-base-content/70">{t.pictureGone}</p>
 				{/if}
+			{:else if item.kind === 'quote'}
+				<p class="text-sm text-base-content/60">{@html renderInline(item.title)}</p>
 			{:else if item.kind !== 'pitfall'}
 				<div class="prose">{@html renderMarkdown(item.text)}</div>
 			{/if}

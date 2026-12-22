@@ -488,13 +488,15 @@ service cloud.firestore {
         && data.subjectId is string
         && data.chapterId is string
         && data.conceptId is string
-        && data.kind in ['section', 'example', 'pitfall', 'picture']
+        && data.kind in ['section', 'example', 'pitfall', 'picture', 'quote']
         && (data.section == null || data.section is int)
         && (data.index == null || data.index is int)
         && (data.imageId == null || (data.imageId is string && data.imageId.size() <= 40))
         && data.sheetTitle is string && data.sheetTitle.size() <= 300
         && data.title is string && data.title.size() <= 300
         && data.text is string && data.text.size() <= 20000
+        // A highlighted passage: a few sentences of a section.
+        && (data.kind != 'quote' || (data.section is int && data.text.size() <= 500))
         && validSavedNote();
     }
 

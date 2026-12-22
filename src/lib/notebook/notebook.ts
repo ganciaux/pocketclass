@@ -1,4 +1,5 @@
 import { normalize } from '#lib/binder/seen.ts';
+import { hash } from '#lib/flashcards/cards.ts';
 import type {
 	Chapter,
 	ConceptRecord,
@@ -16,6 +17,10 @@ export const SAVED_TEXT_MAX = 20_000;
 export const SAVED_NOTE_MAX = 300;
 /** Longest sheet or section title kept. */
 export const SAVED_TITLE_MAX = 300;
+/** Longest highlighted passage (a few sentences: a longer one is a whole section). */
+export const QUOTE_MAX = 500;
+/** Shortest passage worth highlighting (a stray tap selects one word). */
+export const QUOTE_MIN = 3;
 
 /** Which block of a sheet: numbers are 1-based, as shown on the sheet. */
 export interface SavedTarget {
@@ -50,8 +55,20 @@ export const pictureTarget = (section: number, imageId: string): SavedTarget => 
 	imageId
 });
 
+/**
+ * A passage highlighted in a section's text. `index` = where it starts in the section's text as
+ * shown (reading order in the notebook); the id comes from its words, so highlighting the same
+ * words twice keeps one.
+ */
+export const quoteTarget = (section: number, offset: number): SavedTarget => ({
+	kind: 'quote',
+	section,
+	index: offset,
+	imageId: null
+});
+
 /** One document per block: saving the same block twice is impossible, and a toggle is a lookup. */
-export function savedId(conceptId: string, target: SavedTarget): string {
+export function savedId(conceptId: string, target: SavedTarget, quote = ''): string {
 	switch (target.kind) {
 		case 'section':
 			return `${conceptId}~section-${target.section}`;
@@ -61,8 +78,13 @@ export function savedId(conceptId: string, target: SavedTarget): string {
 			return `${conceptId}~pitfall-${target.index}`;
 		case 'picture':
 			return `${conceptId}~picture-${target.imageId}`;
+		case 'quote':
+			return `${conceptId}~quote-${target.section}-${hash(squash(quote))}`;
 	}
 }
+
+/** Spaces as one, ends trimmed: a passage as compared and stored. */
+export const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 const cut = (text: string, max: number) =>
 	text.length <= max ? text : `${text.slice(0, max - 1)}…`;
@@ -79,6 +101,7 @@ export function excerpt(
 	const section = sheet.sections[(target.section ?? 0) - 1];
 	if (!section) return null;
 	if (target.kind === 'section') return { title: section.title, text: section.text };
+	if (target.kind === 'quote') return { title: section.title, text: '' };
 	if (target.kind === 'picture') return target.imageId ? { title: section.title, text: '' } : null;
 	const example = section.examples[(target.index ?? 0) - 1];
 	return example
@@ -89,10 +112,16 @@ export function excerpt(
 /** The document to write for a block of this sheet (timestamps added by the data layer). */
 export function savedRecord(
 	sheet: WithId<ConceptRecord>,
-	target: SavedTarget
+	target: SavedTarget,
+	quote = ''
 ): Omit<SavedRecord, 'createdAt' | 'updatedAt'> | null {
 	const block = excerpt(sheet.sheet, target);
 	if (!block) return null;
+	if (target.kind === 'quote') {
+		const text = squash(quote);
+		if (text.length < QUOTE_MIN || text.length > QUOTE_MAX) return null;
+		block.text = text;
+	}
 	return {
 		subjectId: sheet.subjectId,
 		chapterId: sheet.chapterId,
@@ -135,9 +164,18 @@ export interface NotebookSubject {
 	chapters: NotebookChapter[];
 }
 
-const KIND_RANK: Record<SavedKind, number> = { section: 0, picture: 1, example: 2, pitfall: 3 };
+const KIND_RANK: Record<SavedKind, number> = {
+	section: 0,
+	quote: 1,
+	picture: 2,
+	example: 3,
+	pitfall: 4
+};
 
-/** Blocks in reading order: by section, the section before its pictures and examples, pitfalls last. */
+/**
+ * Blocks in reading order: by section, the section, then its passages (where they start), its
+ * pictures and examples; pitfalls last.
+ */
 const blockOrder = (a: SavedRecord, b: SavedRecord) =>
 	(a.section ?? Infinity) - (b.section ?? Infinity) ||
 	KIND_RANK[a.kind] - KIND_RANK[b.kind] ||
@@ -198,4 +236,41 @@ export function groupNotebook(
 			})
 		};
 	});
+}
+
+/**
+ * Where a passage is in a text (the section as shown): spaces may differ (line breaks of the
+ * rendering), nothing else. Offsets in `text`, end excluded; null when the words are gone (the
+ * sheet was rewritten: the notebook keeps its copy).
+ */
+export function findQuote(text: string, quote: string): { start: number; end: number } | null {
+	const words = squash(quote);
+	if (!words) return null;
+	// The text squashed, with where each kept character came from.
+	let flat = '';
+	const from: number[] = [];
+	for (let i = 0; i < text.length; i++) {
+		const space = /\s/.test(text[i]);
+		if (space && (flat === '' || flat.endsWith(' '))) continue;
+		flat += space ? ' ' : text[i];
+		from.push(i);
+	}
+	const at = flat.indexOf(words);
+	if (at < 0) return null;
+	return { start: from[at], end: from[at + words.length - 1] + 1 };
+}
+
+const WORD = /[\p{L}\p{N}'’_-]/u;
+
+/** A selection [start, end[ widened to whole words (a finger rarely stops on a word's edge). */
+export function wholeWords(
+	text: string,
+	start: number,
+	end: number
+): { start: number; end: number } {
+	let a = start;
+	let b = end;
+	while (a > 0 && WORD.test(text[a - 1]) && WORD.test(text[a])) a--;
+	while (b < text.length && b > 0 && WORD.test(text[b - 1]) && WORD.test(text[b])) b++;
+	return { start: a, end: b };
 }

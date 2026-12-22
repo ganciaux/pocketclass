@@ -101,7 +101,7 @@ export const fr = {
 		count: (n: number) => plural(n, 'élément'),
 		loadFailed: 'Impossible de charger ton carnet.',
 		empty:
-			"Ton carnet est vide. Dans une fiche, touche le marque-page d'une partie, d'un exemple, d'un piège ou d'une image pour le mettre de côté.",
+			'Ton carnet est vide. Dans une fiche, sélectionne une phrase pour la surligner, ou touche « Carnet » pour garder une partie, un exemple, un piège ou une image.',
 		search: 'Chercher dans mon carnet',
 		noMatch: 'Rien ne correspond à cette recherche.',
 		/** The bookmark of a block: its label names what a tap does. */
@@ -112,6 +112,19 @@ export const fr = {
 		pitfall: (n: number) => `Piège ${n}`,
 		picture: (section: number, n: number) => `Image ${n} de la partie ${section}`,
 		pictureOf: (section: number) => `Image de la partie ${section}`,
+		quoteOf: (section: number) => `Passage de la partie ${section}`,
+		/** Highlighting on a sheet (a bar at the bottom while words are selected). */
+		highlight: 'Surligner',
+		unhighlight: 'Retirer le surlignage',
+		quoteTooLong: 'Passage trop long : 500 caractères au plus.',
+		/** « Carnet » on a sheet: shows the bookmarks of every block while it is on. */
+		mode: 'Carnet',
+		modeOn: 'Garder des blocs de la fiche dans mon carnet',
+		modeOff: 'Cacher les marque-pages',
+		modeNote:
+			"Touche le marque-page d'un bloc pour le garder. Pour une phrase, sélectionne-la : « Surligner » apparaît en bas.",
+		/** The mark of a block already kept, outside the « Carnet » mode. */
+		inNotebook: (block: string) => `${block} : dans ton carnet`,
 		pictureGone: 'Cette image a été retirée de la fiche.',
 		hiddenSubject: 'Matière masquée',
 		hiddenChapter: 'Chapitre masqué',

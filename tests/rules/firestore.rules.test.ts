@@ -878,7 +878,7 @@ describe('child writes', () => {
 		await assertFails(updateDoc(at(kid, `${lea}/notes/free`), { subjectId: 'maths' }));
 	});
 
-	it('put blocks aside in « Mon carnet »; only the own words change afterwards', async () => {
+	it('put blocks and passages aside in « Mon carnet »; only the own words change afterwards', async () => {
 		const kid = as('kid-phone');
 		const block = {
 			subjectId: 'maths',
@@ -904,7 +904,11 @@ describe('child writes', () => {
 				text: ''
 			})
 		);
-		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, kind: 'quote' }));
+		const quote = { ...block, kind: 'quote', index: 12, text: 'On divise par le PGCD.' };
+		await assertSucceeds(setDoc(at(kid, `${lea}/saved/c1~quote-2-abc`), quote));
+		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...quote, text: 'x'.repeat(501) }));
+		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...quote, section: null }));
+		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, kind: 'note' }));
 		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, text: 'x'.repeat(20_001) }));
 		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, note: 'x'.repeat(301) }));
 		await assertFails(setDoc(at(kid, `${lea}/saved/bad`), { ...block, extra: true }));

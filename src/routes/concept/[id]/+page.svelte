@@ -31,9 +31,10 @@
 	import NoteForm from '#lib/components/NoteForm.svelte';
 	import NoteList from '#lib/components/NoteList.svelte';
 	import { watchNotes } from '#lib/data/notes.ts';
+	import QuoteHighlighter from '#lib/components/QuoteHighlighter.svelte';
 	import SaveToggle from '#lib/components/SaveToggle.svelte';
 	import { saveBlock, unsaveBlock, watchNotebook } from '#lib/data/notebook.ts';
-	import { pictureTarget, savedId, type SavedTarget } from '#lib/notebook/notebook.ts';
+	import { pictureTarget, quoteTarget, savedId, type SavedTarget } from '#lib/notebook/notebook.ts';
 	import { UI_ICONS } from '#lib/binder/icons.ts';
 	import { SUBJECT_TEXT } from '#lib/binder/colors.ts';
 	import Icon from '#lib/components/Icon.svelte';
@@ -165,6 +166,15 @@
 		() => session.familyId && profileId && watchNotebook(session.familyId, profileId)
 	);
 	const savedIds = $derived(new Set((notebookLive.data ?? []).map((item) => item.id)));
+	const quotes = $derived(
+		(notebookLive.data ?? []).filter(
+			(item) => item.kind === 'quote' && item.conceptId === conceptId
+		)
+	);
+	/** « Carnet »: every block shows its bookmark (otherwise only the kept ones, as a mark). */
+	let notebookMode = $state(false);
+	const isSaved = (target: SavedTarget) => savedIds.has(savedId(conceptId, target));
+	let sheetRoot = $state<HTMLElement>();
 
 	function toggleSaved(concept: WithId<ConceptRecord>, target: SavedTarget) {
 		if (!session.familyId || !profileId) return;
@@ -295,52 +305,96 @@
 				{/if}
 			</header>
 
-			<!-- « Mon carnet »: the bookmark of a block (filled when already put aside). -->
+			<!-- « Mon carnet »: in « Carnet » mode, the bookmark of each block (filled when kept);
+			     otherwise only a small mark on the blocks already kept (not a button: a stray tap
+			     never removes one). -->
 			{#snippet bookmark(target: SavedTarget, block: string)}
-				<SaveToggle
-					saved={savedIds.has(savedId(concept.id, target))}
-					{block}
-					ontoggle={() => toggleSaved(concept, target)}
-				/>
+				{#if notebookMode}
+					<SaveToggle
+						saved={isSaved(target)}
+						{block}
+						ontoggle={() => toggleSaved(concept, target)}
+					/>
+				{:else if isSaved(target)}
+					<span
+						class="grid size-8 shrink-0 place-items-center text-primary"
+						title={fr.notebook.inNotebook(block)}
+					>
+						<Icon paths={UI_ICONS.bookmark} class="size-4 fill-current" />
+						<span class="sr-only">{fr.notebook.inNotebook(block)}</span>
+					</span>
+				{/if}
 			{/snippet}
-			<SheetView
-				keyPoints={concept.keyPoints}
-				sheet={concept.sheet}
-				figures={concept.figures}
-				{color}
-				saveAction={profileId ? bookmark : undefined}
-			>
-				{#snippet sectionEnd(section)}
-					{@const images = (sectionImagesLive.data ?? [])
-						.filter((image) => image.section === section)
-						.sort((a, b) => a.order - b.order)}
-					{@const canEdit = editsPictures && section <= MAX_SECTIONS_WITH_IMAGES}
-					{#snippet pictureBookmark(image: { id: string }, n: number)}
-						{@render bookmark(pictureTarget(section, image.id), fr.notebook.picture(section, n))}
+			{#snippet notebookTool()}
+				{@const label = notebookMode ? fr.notebook.modeOff : fr.notebook.modeOn}
+				<button
+					class={['btn btn-sm shrink-0', notebookMode ? 'btn-soft btn-primary' : 'btn-ghost']}
+					aria-pressed={notebookMode}
+					aria-label={label}
+					title={label}
+					onclick={() => (notebookMode = !notebookMode)}
+				>
+					<Icon paths={UI_ICONS.bookmark} class="size-4" />{fr.notebook.mode}
+				</button>
+			{/snippet}
+			{#snippet notebookNote()}
+				{#if notebookMode}
+					<p role="status" class="text-sm text-base-content/70">{fr.notebook.modeNote}</p>
+				{/if}
+			{/snippet}
+			<div class="contents" bind:this={sheetRoot}>
+				<SheetView
+					keyPoints={concept.keyPoints}
+					sheet={concept.sheet}
+					figures={concept.figures}
+					{color}
+					saveAction={profileId ? bookmark : undefined}
+					saveShows={(target) => notebookMode || isSaved(target)}
+					tools={profileId ? notebookTool : undefined}
+					toolsNote={profileId ? notebookNote : undefined}
+				>
+					{#snippet sectionEnd(section)}
+						{@const images = (sectionImagesLive.data ?? [])
+							.filter((image) => image.section === section)
+							.sort((a, b) => a.order - b.order)}
+						{@const canEdit = editsPictures && section <= MAX_SECTIONS_WITH_IMAGES}
+						{#snippet pictureBookmark(image: { id: string }, n: number)}
+							{@render bookmark(pictureTarget(section, image.id), fr.notebook.picture(section, n))}
+						{/snippet}
+						{#if session.familyId && (images.length > 0 || canEdit)}
+							{@const familyId = session.familyId}
+							<PictureStrip
+								{images}
+								max={MAX_SECTION_IMAGES}
+								{canEdit}
+								addLabel={t.addSectionImage}
+								alt={(n) => t.sectionImageAlt(section, n)}
+								deleteTitle={fr.mindMap.deleteImage}
+								onadd={(dataUrl) =>
+									addSectionImage(
+										familyId,
+										concept.id,
+										section,
+										images.map((i) => i.id),
+										dataUrl
+									)}
+								ondelete={(id) => deleteSectionImage(familyId, concept.id, id)}
+								imageAction={profileId ? pictureBookmark : undefined}
+							/>
+						{/if}
 					{/snippet}
-					{#if session.familyId && (images.length > 0 || canEdit)}
-						{@const familyId = session.familyId}
-						<PictureStrip
-							{images}
-							max={MAX_SECTION_IMAGES}
-							{canEdit}
-							addLabel={t.addSectionImage}
-							alt={(n) => t.sectionImageAlt(section, n)}
-							deleteTitle={fr.mindMap.deleteImage}
-							onadd={(dataUrl) =>
-								addSectionImage(
-									familyId,
-									concept.id,
-									section,
-									images.map((i) => i.id),
-									dataUrl
-								)}
-							ondelete={(id) => deleteSectionImage(familyId, concept.id, id)}
-							imageAction={profileId ? pictureBookmark : undefined}
-						/>
-					{/if}
-				{/snippet}
-			</SheetView>
+				</SheetView>
+			</div>
+			{#if profileId && session.familyId}
+				{@const familyId = session.familyId}
+				<QuoteHighlighter
+					root={sheetRoot}
+					{quotes}
+					onsave={(section, text, offset) =>
+						saveBlock(familyId, profileId, concept, quoteTarget(section, offset), text)}
+					onremove={(id) => unsaveBlock(familyId, profileId, id)}
+				/>
+			{/if}
 
 			{#if session.familyId}
 				<ResourceList

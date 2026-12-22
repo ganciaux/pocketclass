@@ -31,7 +31,10 @@
 		color,
 		idPrefix = '',
 		sectionEnd,
-		saveAction
+		saveAction,
+		saveShows,
+		tools,
+		toolsNote
 	}: {
 		keyPoints: KeyPoint[];
 		sheet: SheetDoc['sheet'];
@@ -46,6 +49,12 @@
 		 * Only the sheet page passes it (not the import preview).
 		 */
 		saveAction?: Snippet<[SavedTarget, string]>;
+		/** Whether a block's bookmark shows (room is kept for it beside an example's summary). */
+		saveShows?: (target: SavedTarget) => boolean;
+		/** More buttons in the « L'essentiel » title row (the sheet page: « Carnet »). */
+		tools?: Snippet;
+		/** Under the key points (what the « Carnet » mode does). */
+		toolsNote?: Snippet;
 	} = $props();
 
 	const t = fr.concept;
@@ -105,6 +114,7 @@
 				<Icon paths={UI_ICONS.bookmark} class="size-5 text-primary" />
 				{t.keyPoints}
 			</h2>
+			{@render tools?.()}
 			<!-- « Aa »: the app's text size, one step bigger per tap, back to normal after the biggest. -->
 			<button
 				class="btn btn-square btn-ghost btn-sm relative shrink-0 font-bold after:absolute after:-inset-1.5"
@@ -146,6 +156,7 @@
 				</li>
 			{/each}
 		</ol>
+		{@render toolsNote?.()}
 	</div>
 </section>
 
@@ -211,7 +222,8 @@
 					{/each}
 				</ul>
 			{:else}
-				<div class="prose">{@html renderMarkdown(section.text)}</div>
+				<!-- `data-quote-section`: where passages are highlighted (« Mon carnet »). -->
+				<div class="prose" data-quote-section={s + 1}>{@html renderMarkdown(section.text)}</div>
 			{/if}
 			{#if figureOf(section.figure)}
 				{@const sectionFigure = figureOf(section.figure)!}
@@ -219,10 +231,12 @@
 			{/if}
 
 			{#each section.examples as example, e (e)}
+				{@const exampleBlock = exampleTarget(s + 1, e + 1)}
+				{@const exampleSave = saveAction && (saveShows?.(exampleBlock) ?? true)}
 				<!-- The bookmark sits beside the summary, not in it (a tap there would fold the example). -->
 				<div class="relative">
 					<details class="collapse-arrow collapse border border-secondary/30 bg-secondary/5">
-						<summary class={['collapse-title prose flex flex-col gap-1', saveAction && 'pe-20']}>
+						<summary class={['collapse-title prose flex flex-col gap-1', exampleSave && 'pe-20']}>
 							<span class="flex items-center gap-1.5 text-sm font-bold text-secondary">
 								<Icon paths={UI_ICONS.lightbulb} class="size-4" />
 								{t.example(e + 1)}
@@ -243,9 +257,9 @@
 							<div class="prose">{@html renderMarkdown(example.solution)}</div>
 						</div>
 					</details>
-					{#if saveAction}
+					{#if saveAction && exampleSave}
 						<div class="absolute end-10 top-2">
-							{@render saveAction(exampleTarget(s + 1, e + 1), fr.notebook.example(s + 1, e + 1))}
+							{@render saveAction(exampleBlock, fr.notebook.example(s + 1, e + 1))}
 						</div>
 					{/if}
 				</div>
@@ -265,7 +279,7 @@
 			<ul class="list-disc space-y-1 pl-5">
 				{#each sheet.pitfalls as pitfall, p (p)}
 					<li>
-						{#if saveAction}
+						{#if saveAction && (saveShows?.(pitfallTarget(p + 1)) ?? true)}
 							<span class="float-end ms-2">
 								{@render saveAction(pitfallTarget(p + 1), fr.notebook.pitfall(p + 1))}
 							</span>

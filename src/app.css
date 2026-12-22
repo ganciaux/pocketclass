@@ -590,6 +590,12 @@ header.navbar {
 	background: color-mix(in oklab, var(--color-primary) 80%, var(--color-base-100));
 }
 
+/* « Mon carnet »: a passage highlighted on a sheet (CSS Custom Highlight API, `highlight.ts`), the
+   same highlighter yellow, see-through so the text keeps its own colour in both themes. */
+::highlight(notebook-quote) {
+	background-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
+
 /* Button tweaks outside the layers, so they win over daisyUI (which sits in its own layers). */
 /*
  * Navigation (back links, « Retour à la fiche »): pale mustard with dark text. daisyUI's soft

@@ -14,17 +14,21 @@ export const watchNotebook = (
 	profileId: string
 ): Subscribe<WithId<SavedRecord>[]> => querySource(savedCol(familyId, profileId));
 
-/** Puts a block aside (a copy of it); nothing when the sheet no longer has it. */
+/**
+ * Puts a block aside (a copy of it), or a highlighted passage (`quote`: its words); nothing when
+ * the sheet no longer has the block.
+ */
 export function saveBlock(
 	familyId: string,
 	profileId: string,
 	sheet: WithId<ConceptRecord>,
-	target: SavedTarget
+	target: SavedTarget,
+	quote = ''
 ) {
-	const record = savedRecord(sheet, target);
+	const record = savedRecord(sheet, target, quote);
 	if (!record) return;
 	inBackground(
-		setDoc(savedRef(familyId, profileId, savedId(sheet.id, target)), {
+		setDoc(savedRef(familyId, profileId, savedId(sheet.id, target, record.text)), {
 			...record,
 			createdAt: serverTimestamp(),
 			updatedAt: serverTimestamp()
