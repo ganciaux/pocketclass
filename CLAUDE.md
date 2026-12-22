@@ -1031,6 +1031,16 @@ ownSpace)` return the parent's own view: grade `Formation` + their `extraSubject
   already updates (a chapter is updated once: the AI split it).
   The preview tags each chapter « Met à jour « … » » or « Nouveau » and the button names both
   counts (`submitCourse`); `<ImportPreview>` takes `conflictsOf` and exposes `bind:existing`.
+- 2026-12-22 — **Clarity before brevity in « Formation »** (user's rules from reading AI courses).
+  `TRAINING_CLARITY`, just before the exercises rule: tell the story before analysing (who does
+  what and why; the first sheet sets the scene, the next ones recall it in a sentence or two),
+  every term explained in the sentence where it first appears (also the trade of the example, the
+  characters' messages, real cases and exercises; it absorbs « every term … explained in a
+  section »), complete instructions (situation, action, criterion), self-contained exercise
+  statements (drawn one by one), whole concrete sentences. « Niveau professionnel » asks simple
+  words and always-explained terms instead of « sans simplification scolaire » (« développeur
+  confirmé » = can code, not knows the notion nor the trade); the final self-check ends with a
+  reread as a beginner. School prompts unchanged.
 
 ## Firestore model
 

@@ -264,6 +264,25 @@ describe('prompts', () => {
 			}
 		});
 
+		it('puts clarity before brevity, and rereads as a beginner', () => {
+			const prompt = sheetPrompt(training);
+			for (const rule of [
+				'Clarté (prioritaire sur la concision)',
+				"Raconte avant d'analyser",
+				'Énoncés autonomes',
+				"qu'il sait coder, pas qu'il connaît déjà la notion",
+				"relis chaque fiche à la place d'un débutant"
+			]) {
+				expect(prompt).toContain(rule);
+				expect(sheetPrompt(ctx)).not.toContain(rule);
+			}
+			expect(prompt).not.toContain('sans simplification scolaire');
+			// The clarity block comes just before the exercises rule.
+			expect(prompt.indexOf('Clarté (prioritaire')).toBeLessThan(
+				prompt.indexOf('- Exercices ("exercises")')
+			);
+		});
+
 		it('builds each chapter of a course as a path, from the basics up', () => {
 			const prompt = coursePrompt({ ...course, subject: 'Sécurité', grade: 'Formation' });
 			expect(prompt).toContain('Tu prépares des fiches de cours');
