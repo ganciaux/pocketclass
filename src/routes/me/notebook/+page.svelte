@@ -3,6 +3,7 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import LoadState from '#lib/components/LoadState.svelte';
 	import SavedItem from '#lib/components/SavedItem.svelte';
+	import SavedQuote from '#lib/components/SavedQuote.svelte';
 	import SubjectBadge from '#lib/components/SubjectBadge.svelte';
 	import { live } from '#lib/data/live.svelte.ts';
 	import { watchNotebookPage } from '#lib/data/notebook.ts';
@@ -58,18 +59,34 @@
 											{chapter.title ?? t.hiddenChapter}
 										</h3>
 										{#each chapter.sheets as sheet (sheet.conceptId)}
-											<div class="flex flex-col gap-2">
-												<a
-													class="link-text self-start font-bold"
-													href={resolve('/concept/[id]', { id: sheet.conceptId })}
-												>
-													{@html renderInline(sheet.title)}
-												</a>
-												<ul class="flex flex-col gap-2">
-													{#each sheet.items as item (item.id)}
-														<SavedItem {familyId} {profileId} {item} />
-													{/each}
-												</ul>
+											<!-- A summary sheet: what was kept, part by part, under each part's title. -->
+											<div class="flex flex-col gap-3">
+												<h4 class="font-bold">
+													<a
+														class="link-text"
+														href={resolve('/concept/[id]', { id: sheet.conceptId })}
+													>
+														{@html renderInline(sheet.title)}
+													</a>
+												</h4>
+												{#each sheet.parts as part (part.section)}
+													<div class="flex flex-col gap-2 border-s-2 border-primary/40 ps-3">
+														<h5 class="text-sm font-bold text-base-content/70">
+															{#if part.title}{@html renderInline(
+																	part.title
+																)}{:else}{t.pitfalls}{/if}
+														</h5>
+														<ul class="flex flex-col gap-2">
+															{#each part.items as item (item.id)}
+																{#if item.kind === 'quote'}
+																	<SavedQuote {familyId} {profileId} {item} />
+																{:else}
+																	<SavedItem {familyId} {profileId} {item} />
+																{/if}
+															{/each}
+														</ul>
+													</div>
+												{/each}
 											</div>
 										{/each}
 									</div>

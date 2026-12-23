@@ -141,6 +141,9 @@ Mis à jour le 26 novembre 2026. Le détail de chaque choix technique est dans
   carnet garde sa copie quand l'IA met la fiche à jour (un passage réécrit n'est plus surligné
   sur la fiche) ; une image reste une référence ; supprimer la fiche supprime aussi ce qui en
   était gardé. Surlignage non peint sur iOS < 17.2 (il reste rangé dans le carnet).
+  Le carnet se lit comme une fiche résumé (2026-12-23) : sous chaque fiche, le titre de chaque
+  partie, ses passages surlignés ouverts dans l'ordre de la fiche (un toucher montre les
+  actions), puis ses blocs gardés repliés ; les pièges à la fin.
 - **Outillage** : emulators sur les ports 8180 (Firestore) et 5050 (Hosting), tests des règles
   Firestore, `npm run verify` puis `npm run prod` pour déployer.
 

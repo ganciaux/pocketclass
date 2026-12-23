@@ -111,8 +111,12 @@ export const fr = {
 		example: (section: number, example: number) => `Exemple ${example} de la partie ${section}`,
 		pitfall: (n: number) => `Piège ${n}`,
 		picture: (section: number, n: number) => `Image ${n} de la partie ${section}`,
-		pictureOf: (section: number) => `Image de la partie ${section}`,
-		quoteOf: (section: number) => `Passage de la partie ${section}`,
+		/** Inside a part of « Mon carnet » (its title is the heading). */
+		wholeSection: 'Toute la partie',
+		exampleShort: (n: number) => `Exemple ${n}`,
+		pictureShort: 'Image',
+		pitfalls: 'Pièges',
+		quoteActions: 'Voir les actions de ce passage',
 		/** Highlighting on a sheet (a bar at the bottom while words are selected). */
 		highlight: 'Surligner',
 		unhighlight: 'Retirer le surlignage',

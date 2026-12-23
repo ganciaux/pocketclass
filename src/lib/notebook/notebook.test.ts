@@ -170,7 +170,28 @@ describe('groupNotebook', () => {
 		expect(poo.chapters.map((c) => c.title)).toEqual(['Bases', 'Relations']);
 		const relations = poo.chapters[1];
 		expect(relations.sheets.map((s) => s.conceptId)).toEqual(['s2', 's1']);
-		expect(relations.sheets[1].items.map((i) => i.kind)).toEqual(['section', 'example', 'pitfall']);
+		const parts = relations.sheets[1].parts;
+		expect(parts.map((p) => [p.section, p.title])).toEqual([
+			[1, 'Le problème'],
+			[null, null]
+		]);
+		expect(parts[0].items.map((i) => i.kind)).toEqual(['section', 'example']);
+		expect(parts[1].items.map((i) => i.kind)).toEqual(['pitfall']);
+	});
+
+	it('puts the passages of a part under its title, in reading order, before its examples', () => {
+		const [poo] = groupNotebook(
+			[
+				saved('s1', { kind: 'example', section: 2, index: 1 }),
+				saved('s1', { kind: 'quote', section: 2, index: 40, text: 'b' }),
+				saved('s1', { kind: 'quote', section: 2, index: 3, text: 'a' }),
+				saved('s1', { kind: 'quote', section: 9, index: 0, title: 'Partie disparue' })
+			],
+			{ subjects, chapters, sheets }
+		).flatMap((s) => s.chapters);
+		const parts = poo.sheets[0].parts;
+		expect(parts.map((p) => p.title)).toEqual(['La solution', 'Partie disparue']);
+		expect(parts[0].items.map((i) => i.text || i.kind)).toEqual(['a', 'b', 'example']);
 	});
 
 	it('keeps a block whose sheet, chapter or subject is hidden, under its saved title', () => {

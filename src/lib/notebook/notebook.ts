@@ -146,10 +146,20 @@ export function searchNotebook<T extends SavedRecord>(items: T[], query: string)
 	);
 }
 
+/**
+ * One part of a sheet in the notebook (a summary sheet): its passages and blocks under the
+ * section's title; `section` null = the pitfalls, at the end.
+ */
+export interface NotebookPart {
+	section: number | null;
+	/** The section's title (Markdown): live from the sheet, else as saved; null for pitfalls. */
+	title: string | null;
+	items: WithId<SavedRecord>[];
+}
 export interface NotebookSheet {
 	conceptId: string;
 	title: string;
-	items: WithId<SavedRecord>[];
+	parts: NotebookPart[];
 }
 export interface NotebookChapter {
 	id: string;
@@ -188,7 +198,25 @@ function ranks<T extends { id: string; order: number }>(list: T[]): (id: string)
 	return (id) => rank.get(id) ?? Infinity;
 }
 
-/** Subject → chapter → sheet → blocks, in the binder's order (what is gone comes last). */
+/** Blocks in reading order cut by section (each block keeps its place: `blockOrder`). */
+function partsOf(blocks: WithId<SavedRecord>[], sheet?: WithId<ConceptRecord>): NotebookPart[] {
+	const parts: NotebookPart[] = [];
+	for (const block of blocks) {
+		const last = parts.at(-1);
+		if (last && last.section === block.section) {
+			last.items.push(block);
+			continue;
+		}
+		const title =
+			block.section === null
+				? null
+				: (sheet?.sheet.sections[block.section - 1]?.title ?? block.title);
+		parts.push({ section: block.section, title, items: [block] });
+	}
+	return parts;
+}
+
+/** Subject → chapter → sheet → parts → blocks, in the binder's order (what is gone comes last). */
 export function groupNotebook(
 	items: WithId<SavedRecord>[],
 	binder: {
@@ -226,10 +254,11 @@ export function groupNotebook(
 					title: chapters.get(chapterId)?.title ?? null,
 					sheets: [...bySheet.keys()].sort(byRank(sheetRank)).map((conceptId) => {
 						const blocks = [...bySheet.get(conceptId)!].sort(blockOrder);
+						const sheet = sheets.get(conceptId);
 						return {
 							conceptId,
-							title: sheets.get(conceptId)?.title ?? blocks[0].sheetTitle,
-							items: blocks
+							title: sheet?.title ?? blocks[0].sheetTitle,
+							parts: partsOf(blocks, sheet)
 						};
 					})
 				};
